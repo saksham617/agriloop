@@ -757,3 +757,9 @@ insert into waste_codes (code, crop, waste, form, condition) values
   ('MUSTARD.STALK.LOOSE.DRY', 'MUSTARD', 'STALK', 'LOOSE', 'DRY'),
   ('MUSTARD.STALK.BALED.DRY', 'MUSTARD', 'STALK', 'BALED', 'DRY')
 on conflict do nothing;
+
+-- ---------- grants: the app's signed-in users can use the tables (row-level security above still applies) ----------
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+revoke update, delete on event_log from authenticated;
+grant usage, select on all sequences in schema public to authenticated;
