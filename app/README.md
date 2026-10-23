@@ -6,8 +6,8 @@ A simple field app for the areca sheath pilot. It's kept **separate from `mobile
 | Step | What | Status |
 |---|---|---|
 | 1 | Database: 20 tables, same as the Google Sheet *Field Data – Agri-Waste Pilot (Database)* | ✅ Done (tested on Postgres 16) |
-| 2 | App setup: login + main menu | Next |
-| 3 | Farmers & farms (consent, GPS) | |
+| 2 | App setup: login + main menu + database check | ✅ Done (type-checks, Android bundle builds) |
+| 3 | Farmers & farms (consent, GPS) | Next |
 | 4 | Organisations, contacts, call log | |
 | 5 | Farm visit, sample count, A/B/C grading, photos | |
 | 6 | Weather snapshot + pickup go/no-go; batches | |
@@ -34,3 +34,22 @@ A simple field app for the areca sheath pilot. It's kept **separate from `mobile
    - the **publishable (anon) key**.
 
    Send me both. The anon key is safe to put in the app. **Never share the `service_role` key or the database password.**
+
+## Run the app on your phone (Expo Go)
+1. Install **Node.js 22** on your laptop, and **Expo Go** on your Android phone (Play Store).
+2. Make the settings file `app/.env` by copying `.env.example` and filling in the Supabase **Project URL** and **publishable key**. It's kept out of git on purpose.
+3. In a terminal, run:
+   ```bash
+   cd app
+   npm install
+   npx expo start
+   ```
+4. Scan the QR code with Expo Go. The laptop and phone must be on the same Wi-Fi; if they can't connect, use `npx expo start --tunnel`.
+
+## Make team accounts (once per person)
+Supabase → **Authentication → Users → Add user → Create new user**. Enter an email and password, and tick **Auto Confirm User**. Then sign in to the app with that email and password.
+
+## First test
+After signing in, the **Database connection** card should show: **✓ Connected · 111 dropdown values · 50 waste codes**.
+- "relation … does not exist" or "Could not find the table" → the schema file wasn't run. Run it in the SQL Editor.
+- "Connected, but the tables are empty" → only part of the file ran. Run the whole file once more in a **new project**, or ask Claude to send a repair script.
