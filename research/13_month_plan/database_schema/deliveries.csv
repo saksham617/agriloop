@@ -1,0 +1,1 @@
+delivery_id,trip_id,org_id,batch_id,delivered_qty,accepted_qty,rejected_qty,reject_reasons,price,amount_due,pod_ref,payment_id,notes

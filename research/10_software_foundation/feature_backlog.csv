@@ -1,0 +1,79 @@
+id,area,feature,plain_meaning,problem_solved,phase,priority,status,new_or_existing
+F01,Farmer,Picture-tap listing (crop → waste → form → condition),"Farmer lists waste with 3–4 picture taps, no typing",L5; Stage 2,App v1,Must,Planned,Existing
+F02,Farmer,Missed-call / IVR listing in Kannada/Hindi,Farmer gives a missed call; we call back with a voice menu to list waste — works on basic phones,L5,Scale,Should,Idea,NEW
+F03,Farmer,WhatsApp chatbot (voice notes + photos),Farmer sends a photo/voice note on WhatsApp; the bot creates a draft listing for the agent to confirm,L5,Scale,Should,Idea,NEW
+F04,Farmer,Earnings & impact card,"'You earned ₹X this year from waste you used to burn; Y tonnes of burning avoided' — monthly, in their language",L3; L4,App v1,Should,Idea,NEW
+F05,Farmer,Harvest/fall reminders from crop calendar,'Your paddy harvest is due in ~2 weeks — book your baler now' / 'Dry season: stack sheaths under cover',L2,Scale,Should,Idea,NEW
+F06,Farmer,Advisory tips library (voice + pictures),"How to dry, stack, store safely; snake/fire safety; what each grade means",L12; L11,App v1,Could,Idea,NEW
+F07,Farmer,Village champion / referral rewards,A trusted local farmer gets a small fee for each new farmer and each full load from their village,L1; L19,Scale,Should,Idea,NEW
+F08,Farmer,Farmer reliability & loyalty bonus,"Farmers who deliver dry, Grade-A, on-time lots get a small bonus per sheath/tonne",L12,Scale,Could,Idea,NEW
+F09,Farmer,Proof-of-residue-management report,"One-tap PDF with GPS photos, dates and weights for government incentive claims",L7,North,Should,Planned,Existing
+F10,Farmer,Advance payment at booking (optional),"Small upfront amount when a pickup is booked, balance at pickup (research shows upfront money builds compliance)",L4,Scale,Could,Planned,Existing
+A01,Field agent,Guided photo capture,"App shows a frame + asks for the reference card in the photo, close-up and overview — so photos are usable for grading and AI",L12; L18,App v1,Must,Idea,NEW
+A02,Field agent,Grading checklist → auto A/B/C with override reason,Stage 2 rules computed in the app; overrides become training data,L12,App v1,Must,Planned,Existing
+A03,Field agent,QR/bundle tag printing & scanning,"Each bundle/bale gets a tag; scan at farm, truck, factory",L10,Scale,Should,Planned,Existing
+A04,Field agent,Daily plan & route for agents,"List of farms to visit today, ordered by mould risk and distance",L1; L2,App v1,Should,Idea,NEW
+A05,Field agent,Bluetooth moisture meter & scale,Readings flow straight into the app — no typing errors,L12,Later,Could,Idea,NEW
+A06,Field agent,Agent performance & commission,"Lots graded, reject rate on their lots, on-time pickups → incentive pay",L12,Scale,Could,Idea,NEW
+T01,Transport,Vehicle & driver records with document expiry,"RC, insurance, fitness, permit, PUC, licence + alerts",L10,App v1,Must,Planned,Existing
+T02,Transport,"GPS trip trail, geofence check-ins, trip report","Where the truck went, waits, fill %, cost",L10,App v1,Must,Planned,Existing
+T03,Transport,Factory gate slot booking,Book a delivery time at the buyer's gate so trucks don't wait for hours,L9; L10,Scale,Should,Idea,NEW
+T04,Transport,Back-haul / return-load matching,Find a paid load for the truck's return trip,L9,Scale,Could,Planned,Existing
+T05,Transport,Trip expense capture,Driver photographs toll/fuel/loading bills; auto-added to trip cost,L16,App v1,Should,Idea,NEW
+T06,Transport,Driver/agent SOS & incident report,"One button to alert ops with location (accident, snake bite, fire, breakdown)",Safety,App v1,Must,Idea,NEW
+T07,Transport,Transporter marketplace / rate cards,Compare vehicle quotes per route; rate history,L9,Scale,Could,Idea,NEW
+S01,Storage,Depot inventory by batch & age (FIFO),Know exactly what is stored where and since when,L11; L15,North,Should,Planned,Existing
+S02,Storage,Fire & mould risk monitoring,Weather + moisture + days stored → alerts; optional cheap temperature sensors in bale stacks later,L11,North,Should,Planned,Existing
+S03,Machines,"Machine booking (balers, shredders)",Book CHC/private machines before harvest; track utilisation,L8,North,Should,Planned,Existing
+S04,Machines,Shredding-service job cards,"For the fodder service: farmer, kg shredded, fee, payment",Stage 7,App v1,Should,Idea,NEW
+B01,Buyer,Buyer demand board & standing orders,"Buyer posts need: grade, quantity, dates; repeats automatically",L13; L15,Scale,Should,Idea,NEW
+B02,Buyer,Buyer spec per contract,"Each buyer's own grading rules (size, moisture, ash)",L12,App v1,Must,Planned,Existing
+B03,Buyer,Quality dispute workflow,Buyer flags rejects with photos → we see our pickup photos/moisture → resolved within 48 h with a recorded decision,L12; L10,App v1,Must,Idea,NEW
+B04,Buyer,Sample approval before first order,Send a 50-sheath/1-bale sample; buyer approves grade definition in the app,L12,Scale,Could,Idea,NEW
+B05,Buyer,Traceability & impact certificate,"Per delivery: farms, dates, grades, km, burning avoided — for ESG/CSR reports",L18,Scale,Could,Idea,NEW
+B06,Buyer,Forward contracts & price history,Agreed quantity/price/dates; price trends per region,L14,Scale,Could,Planned,Existing
+B07,Buyer,Multi-buyer routing,Each lot goes to the best buyer for its grade (plates vs fodder vs mulch),L13,App v1,Should,Planned,Existing
+M01,Money,"Ledger, receipts, payment deadlines","Who owes whom, by when; Kannada/English receipts",L4; L16,App v1,Must,Planned,Existing
+M02,Money,Bulk UPI payouts via payout API,"Pay many farmers/drivers in one go, auto-reconciled",L4,Scale,Should,Planned,Existing
+M03,Money,Bank-account check before first payout,Validate the farmer's account/UPI name matches (penny-drop style) to avoid wrong payments,Fraud,Scale,Should,Idea,NEW
+M04,Money,Price calculator shown to farmer,Shows how the price per grade is made (buyer price – transport – sorting – our fee) — builds trust,L3,Scale,Could,Idea,NEW
+M05,Money,"GST invoices / e-invoice-ready, accounting export",Proper invoices; export to Tally/Excel for the CA,L17,Scale,Should,Idea,NEW
+M06,Money,Receivables & buyer payment score,"Overdue tracking, reminders, buyer reliability score; later invoice financing (e.g., TReDS — verify fit)",L16,Scale,Should,Planned,Existing
+M07,Money,Live unit economics per trip/lot,₹ margin per sheath/tonne from real costs — the Stage 7 model running on real data,Stage 7,App v1,Must,Idea,NEW
+W01,Weather,Weather snapshot + pickup go/no-go,See operations_modules.md,L2,App v1,Must,Planned,Existing
+W02,Planning,Supply forecast & capacity planner,Expected tonnes per village per week vs trucks/machines/buyers available,L15; L2,Scale,Should,Planned,Existing
+W03,Planning,Region & season settings (config),"Crops, calendars, languages, units, schemes per region — no code changes to enter a new state",Stage 12,App v1,Must,Planned,Existing
+O01,Ops,Control-tower live map,"All listings, agents, trucks, depots and buyers on one map",L10; L18,Scale,Should,Idea,NEW
+O02,Ops,Exception inbox,"One list of everything going wrong: late pickups, count mismatch, overdue payments, expired documents, high mould risk",L10; L4,App v1,Must,Idea,NEW
+O03,Ops,KPI dashboard,"₹ margin/tonne, truck fill %, reject %, payment-on-time %, farmer repeat rate",Stage 7,App v1,Should,Idea,NEW
+O04,Ops,Task list with deadlines & escalation,See operations_modules.md §4.2,L4,App v1,Must,Planned,Existing
+D01,Trust,Append-only event log & photo fingerprints,Permanent diary; tamper detection,L18,App v1,Must,Planned,Existing
+D02,Trust,Fraud checks,"Duplicate photos, GPS spoofing, same person with many IDs, weights that don't match vehicle capacity, sudden grade inflation",L10,Scale,Should,Idea,NEW
+D03,Trust,Consent & privacy centre,Record consent; farmer can see/delete their data; GPS only during trips (DPDP Act),Stage 8,App v1,Must,Idea,NEW
+D04,Trust,Grievance & feedback channel,Farmer/driver/buyer can complain by voice/WhatsApp; tracked to resolution,L19,App v1,Should,Idea,NEW
+D05,Trust,Village transparency report,"Monthly: tonnes bought, ₹ paid, burning avoided per village",L19,Scale,Could,Planned,Existing
+D06,Trust,Roles & permissions by region/organisation,Each user sees only what they should,Stage 10,App v1,Must,Planned,Existing
+I01,Impact,Burning-avoided & emissions calculator,Estimates CO₂/PM avoided per tonne diverted (method to be chosen; label as estimate),L18,Scale,Could,Idea,NEW
+I02,Impact,Carbon-credit-ready data trail,Keep records in a form a carbon standard could audit later — no promises now,L18,Later,Could,Idea,NEW
+X01,Integrations,Government farmer IDs,"Link to state/national farmer registries where allowed (e.g., Karnataka FRUITS, AgriStack farmer ID, Haryana MFMB — verify access rules)",L7,North,Could,Idea,NEW
+X02,Integrations,"Weather, maps, payouts, Vahan, e-way bill APIs",Plug-ins chosen per region,Various,Scale,Should,Planned,Existing
+X03,Integrations,Marketplace connectors,"List our graded lots on partner marketplaces (e.g., BiofuelCircle) when useful",L13,Later,Could,Idea,NEW
+P01,Platform,"Offline-first, low-end Android, small app size",Works in villages with weak network on cheap phones,L5,App v1,Must,Planned,Existing
+P02,Platform,Feature flags per region,"Switch modules on/off (machine booking, depots) per state",Stage 12,App v1,Must,Idea,NEW
+P03,Platform,Admin config screens,"Ops can change prices, grades, taxonomy, languages without a developer",Stage 12,Scale,Should,Idea,NEW
+P04,Platform,Partner API & data export,Buyers/partners pull their delivery data; full export for us,L18,Later,Could,Idea,NEW
+P05,Business,"SaaS / white-label for FPOs, CHCs and other aggregators",Other organisations use our software for their own waste flows — a second revenue line,Business,Later,Could,Idea,NEW
+AI1,AI,Photo → waste-type suggestion (human confirms),A ready-made vision AI names the waste in the photo; agent/farmer confirms. No training data needed,Stage 10,App v1,Must,Planned,Existing
+AI2,AI,Ops assistant over our own data,"Ask 'what was last week's reject rate in Gubbi?' in plain language; read-only, cites the records it used",Stage 10,App v1,Should,Planned,Existing
+AI3,AI,Estimate-vs-actual quantity model,Learns how farmer estimates compare with real counts,L15,Later,Could,Planned,Existing
+AI4,AI,Reject & quality prediction (weather + farm + storage days),Warns before a lot goes bad,L12,Later,Could,Planned,Existing
+AI5,AI,Route & load optimisation,"Best pickup order and vehicle per day, using a standard route-planning solver + map distances + each vehicle's capacity — works from day 1 (no history needed); gets better as real travel times are logged",L1; L9,App v1,Should,Planned,Existing
+AI6,AI,Price & demand forecasting,"When to sell, where, at what price",L14,Later,Could,Planned,Existing
+AI7,AI,Farm & vehicle knowledge profiles,System remembers each farm's monthly yield/grade pattern and each vehicle's real capacity — used by every planner; starts in Wave 1 from the first trip,Stage 10+,App v1,Should,Idea,NEW
+AI8,AI,Visible-defect suggestion from close-up photos,"Vision AI flags likely mould spots, tears, blackening, soil; agent confirms → feeds the A/B/C grade",L12,App v1,Must,Idea,NEW
+AI9,AI,Photo-based quantity estimate,"AI counts bundles/bales in a photo (or estimates a heap's size against the reference stick) → suggested quantity, farmer/agent confirms",L1; L15,App v1,Should,Idea,NEW
+AI10,AI,Voice-to-listing in Kannada/Hindi,"Farmer speaks ('about 20 bundles of dry areca sheaths, ready on Friday'); speech-to-text + AI fills the listing form for confirmation",L5,App v1,Should,Idea,NEW
+AI11,AI,Starter supply estimate from research,Expected sheaths per farm per month = palms/acres × research ratios (Stage 1–2); every real count updates the farm's own estimate (learning starts from day 1),L15,App v1,Should,Idea,NEW
+AI12,AI,Mould & fire risk score (rules + weather),"Combines moisture reading, days stored, humidity/rain forecast, heat → Low/Medium/High; tuned with pilot data",L11; L12,App v1,Must,Idea,NEW
+AI13,AI,Smart sanity checks (rule-based anomaly flags),"Flags impossible numbers: weight > vehicle capacity, count jumps, same photo reused, payment to a new account — before full ML fraud detection",L10; D02,App v1,Should,Idea,NEW
+AI14,AI,Auto-translated messages & summaries,"Receipts, alerts, trip and dispute summaries generated in the reader's language; key templates reviewed by native speakers",L5,App v1,Should,Idea,NEW

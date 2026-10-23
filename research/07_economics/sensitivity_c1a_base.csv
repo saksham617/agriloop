@@ -1,0 +1,9 @@
+input,base,margin_minus20,margin_plus20,max_swing
+sell_price_per_sheath,2.5,-525,3075,1800
+farmer_price_per_sheath,1.2,2235,315,960
+payload_t,1.6,994,1462,281
+reject_pct,10,1475,1075,200
+sorting_collection_inr_t,1000,1475,1075,200
+overhead_inr_t,500,1375,1175,100
+loading_inr_t,300,1335,1215,60
+distance_km,30,1275,1275,0

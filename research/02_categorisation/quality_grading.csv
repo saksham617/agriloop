@@ -1,0 +1,22 @@
+grading_ref,applies_to_codes,parameter,measure_method,tool,tool_cost_inr,grade_A,grade_B,grade_C_reject,basis_tag,source_ids
+ARECA.SHEATH,ARECA.SHEATH.*,moisture_pct,"Pin moisture meter on 3 sheaths per bundle; fallback snap/rustle test",Moisture meter,"3000-9500 (FACT marketplace)","<=15","<=20",">20 and cannot be sun-dried",ASSUMPTION thresholds,S46
+ARECA.SHEATH,ARECA.SHEATH.*,mould,"Visual check both sides of 10 random sheaths; musty smell",Eyes + phone,0,"None visible","None visible","Any black/white/green fungal spots",HYPOTHESIS,S51
+ARECA.SHEATH,ARECA.SHEATH.*,blade_width_cm,"Measure flat blade width with marked stick",Tape/stick,50,">=30","20-30","<20",ASSUMPTION (10-12in plate needs >25cm flat area),
+ARECA.SHEATH,ARECA.SHEATH.*,damage,"Visual: tears/splits/insect holes in flat blade",Eyes,0,"None in blade","Small edge tears only","Tears or holes across blade",HYPOTHESIS,
+ARECA.SHEATH,ARECA.SHEATH.*,colour,"Compare with printed colour card",Colour card,20,"Light tan to brown","Darker brown","Black/grey (old or mouldy)",HYPOTHESIS,
+ARECA.SHEATH,ARECA.SHEATH.*,cleanliness,"Visual: caked soil, bird droppings",Eyes,0,"Clean or light dust","Some soil (washable)","Heavy soil/dung",HYPOTHESIS,S51
+ARECA.SHEATH,ARECA.SHEATH.*,count,"Count bundles x pieces; spot-count 2 bundles",Hands,0,"Count recorded","Count recorded","n/a",Practice,S14
+COCONUT.HUSK,COCONUT.HUSK.*,moisture_pct,"Meter or sun-dry test",Moisture meter,"3000-9500","<=20","20-35",">35 or rotting",ASSUMPTION,S46
+COCONUT.HUSK,COCONUT.HUSK.*,maturity_and_integrity,"Visual: brown mature husk, whole pieces",Eyes,0,"Brown, whole","Broken or mixed","Rotten/black",HYPOTHESIS,
+COCONUT.HUSK,COCONUT.HUSK.*,contamination,"Visual + shake test",Tarpaulin,500,"No soil/plastic","Slight soil","Mixed with garbage/plastic",HYPOTHESIS,
+COCONUT.HUSK,COCONUT.HUSK.*,ec_salinity,"Only if buyer is cocopeat unit: EC pen on soaked sample",EC meter,"1500-4000 (ASSUMPTION)","Buyer spec","Buyer spec","Buyer spec",FACT (IS 17739 has EC test),S45
+STRAW_TRASH,"SUGARCANE.TRASH.*; PADDY.STRAW.*; MAIZE.STOVER.*",moisture_pct,"Hay/grain meter on 5 spots; snap test",Moisture meter,"3000-9500","<=15","<=20",">20",ASSUMPTION,S46
+STRAW_TRASH,"SUGARCANE.TRASH.*; PADDY.STRAW.*; MAIZE.STOVER.*",mould,"Visual + smell; open bale centre",Eyes,0,"None","None","Any mould or musty smell",HYPOTHESIS,S31;S32
+STRAW_TRASH,"SUGARCANE.TRASH.*; PADDY.STRAW.*; MAIZE.STOVER.*",soil_contamination,"Shake 1 kg sample over sheet; estimate % soil",Tarpaulin + scale,"500 + 1500","<2% visible soil","2-5%",">5% or stones/plastic",ASSUMPTION,
+STRAW_TRASH,"SUGARCANE.TRASH.*; PADDY.STRAW.*; MAIZE.STOVER.*",colour_age,"Visual",Eyes,0,"Golden/light brown","Grey-brown weathered","Black/rotting",HYPOTHESIS,
+STRAW_TRASH,"SUGARCANE.TRASH.*; PADDY.STRAW.*; MAIZE.STOVER.*",pesticide_history,"Ask farmer: last spray date (mushroom buyers)",Question,0,">30 days since spray (ASSUMPTION)","Unknown","Recent spray",HYPOTHESIS,
+GENERIC.FUEL,"MAIZE.COB.*; GROUNDNUT.SHELL.*; COCONUT.SHELL.*; ARECA.HUSK.*",moisture_pct,"Meter or sun-dry test",Moisture meter,"3000-9500","<=12-15","15-25",">25 or mouldy",ASSUMPTION,S46
+GENERIC.FUEL,"MAIZE.COB.*; GROUNDNUT.SHELL.*; COCONUT.SHELL.*; ARECA.HUSK.*",contamination,"Visual + shake test",Tarpaulin,500,"Clean","Some dust","Stones/soil/plastic",HYPOTHESIS,
+GENERIC.FUEL,"MAIZE.COB.*; GROUNDNUT.SHELL.*; COCONUT.SHELL.*; ARECA.HUSK.*",ash_silica,"Lab proximate analysis (only for fuel contracts)",Lab,"1000-3000 per sample (ASSUMPTION)","Buyer spec","Buyer spec","Buyer spec",ASSUMPTION,
+GENERIC.MULCH,"COCONUT.FROND.*; COCONUT.SPATHE_BUNCH.*; ARECA.FROND.*; MAIZE.HUSK.*",moisture_pct,"Snap test",Eyes/hands,0,"Dry","Partly dry","Rotting",HYPOTHESIS,
+GENERIC.MULCH,"COCONUT.FROND.*; COCONUT.SPATHE_BUNCH.*; ARECA.FROND.*; MAIZE.HUSK.*",contamination,"Visual",Eyes,0,"No plastic/soil","Some soil","Plastic/garbage",HYPOTHESIS,

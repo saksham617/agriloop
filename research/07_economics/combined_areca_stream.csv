@@ -1,0 +1,4 @@
+scenario,grade_A_share,revenue_A,revenue_fodder,cost_A,cost_fodder,margin_per_t,margin_per_sheath,breakeven_t_month
+pessimistic,0.4,2880,2304,4380,3808,-3004,-0.751,never
+base,0.5,4750,2441,3862,2344,985,0.246,20.3
+optimistic,0.6,7020,2366,3435,1268,4682,1.171,3.2

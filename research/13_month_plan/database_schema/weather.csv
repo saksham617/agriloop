@@ -1,0 +1,1 @@
+weather_id,date_time,place_id,source,temp_c,humidity_pct,rain_last_24h_mm,rain_prob_next_24h_pct,sky,go_no_go,notes

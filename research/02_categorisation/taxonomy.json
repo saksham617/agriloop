@@ -1,0 +1,1267 @@
+{
+  "version": "0.2-multi-region",
+  "regions": {
+    "SOUTH": "Karnataka (pilot)",
+    "NORTH": "Haryana/Punjab (planned)"
+  },
+  "region_note": "Crops without a regions field default to SOUTH; regions control which tiles each user sees.",
+  "generated": "2026-10-12",
+  "code_format": "CROP.WASTE.FORM.CONDITION",
+  "languages": [
+    "en",
+    "kn",
+    "hi"
+  ],
+  "planned_languages": [
+    "pa"
+  ],
+  "label_note": "Kannada/Hindi labels are draft translations — have a native speaker and 2-3 farmers check them before use.",
+  "photo_note": "Each node needs a reference photo (to be taken during the pilot) for tap-to-select screens.",
+  "crops": [
+    {
+      "code": "ARECA",
+      "label": {
+        "en": "Arecanut (supari)",
+        "kn": "ಅಡಿಕೆ",
+        "hi": "सुपारी"
+      },
+      "wastes": [
+        {
+          "code": "SHEATH",
+          "label": {
+            "en": "Fallen leaf sheath",
+            "kn": "ಅಡಿಕೆ ಹಾಳೆ",
+            "hi": "सुपारी पत्ते का आवरण (शीथ)"
+          },
+          "field_or_processing": "field",
+          "default_unit": "pieces",
+          "typical_conversion": {
+            "kg_per_piece": "0.2-0.3 (ASSUMPTION)",
+            "pieces_per_acre_per_year": "4500-6500 (ESTIMATE)"
+          },
+          "fodder_competition": false,
+          "pilot_priority": "lead",
+          "grading_ref": "ARECA.SHEATH",
+          "notes": "Traded by count; plate units pay per piece (S14).",
+          "forms": [
+            {
+              "code": "LOOSE",
+              "label": {
+                "en": "Loose pile",
+                "kn": "ಸಡಿಲ ರಾಶಿ",
+                "hi": "खुला ढेर"
+              },
+              "conditions": [
+                {
+                  "code": "DRY",
+                  "label": {
+                    "en": "Dry",
+                    "kn": "ಒಣ",
+                    "hi": "सूखा"
+                  }
+                },
+                {
+                  "code": "WET",
+                  "label": {
+                    "en": "Wet / damp",
+                    "kn": "ಹಸಿ / ತೇವ",
+                    "hi": "गीला"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "BUNDLED",
+              "label": {
+                "en": "Tied bundles",
+                "kn": "ಕಟ್ಟು",
+                "hi": "गट्ठर"
+              },
+              "conditions": [
+                {
+                  "code": "DRY",
+                  "label": {
+                    "en": "Dry",
+                    "kn": "ಒಣ",
+                    "hi": "सूखा"
+                  }
+                },
+                {
+                  "code": "WET",
+                  "label": {
+                    "en": "Wet / damp",
+                    "kn": "ಹಸಿ / ತೇವ",
+                    "hi": "गीला"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "FLATTENED",
+              "label": {
+                "en": "Flattened stack",
+                "kn": "ಚಪ್ಪಟೆ ಮಾಡಿದ ರಾಶಿ",
+                "hi": "चपटा ढेर"
+              },
+              "conditions": [
+                {
+                  "code": "DRY",
+                  "label": {
+                    "en": "Dry",
+                    "kn": "ಒಣ",
+                    "hi": "सूखा"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "HUSK",
+          "label": {
+            "en": "Nut husk",
+            "kn": "ಅಡಿಕೆ ಸಿಪ್ಪೆ",
+            "hi": "सुपारी छिलका"
+          },
+          "field_or_processing": "processing",
+          "default_unit": "tonnes",
+          "typical_conversion": null,
+          "fodder_competition": false,
+          "pilot_priority": "backup",
+          "grading_ref": "GENERIC.FUEL",
+          "notes": "",
+          "forms": [
+            {
+              "code": "LOOSE",
+              "label": {
+                "en": "Loose pile",
+                "kn": "ಸಡಿಲ ರಾಶಿ",
+                "hi": "खुला ढेर"
+              },
+              "conditions": [
+                {
+                  "code": "DRY",
+                  "label": {
+                    "en": "Dry",
+                    "kn": "ಒಣ",
+                    "hi": "सूखा"
+                  }
+                },
+                {
+                  "code": "WET",
+                  "label": {
+                    "en": "Wet / damp",
+                    "kn": "ಹಸಿ / ತೇವ",
+                    "hi": "गीला"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "FROND",
+          "label": {
+            "en": "Leaf (frond)",
+            "kn": "ಅಡಿಕೆ ಗರಿ",
+            "hi": "सुपारी पत्ता"
+          },
+          "field_or_processing": "field",
+          "default_unit": "pieces",
+          "typical_conversion": null,
+          "fodder_competition": false,
+          "pilot_priority": "backup",
+          "grading_ref": "GENERIC.MULCH",
+          "notes": "",
+          "forms": [
+            {
+              "code": "LOOSE",
+              "label": {
+                "en": "Loose pile",
+                "kn": "ಸಡಿಲ ರಾಶಿ",
+                "hi": "खुला ढेर"
+              },
+              "conditions": [
+                {
+                  "code": "DRY",
+                  "label": {
+                    "en": "Dry",
+                    "kn": "ಒಣ",
+                    "hi": "सूखा"
+                  }
+                },
+                {
+                  "code": "WET",
+                  "label": {
+                    "en": "Wet / damp",
+                    "kn": "ಹಸಿ / ತೇವ",
+                    "hi": "गीला"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "COCONUT",
+      "label": {
+        "en": "Coconut",
+        "kn": "ತೆಂಗು",
+        "hi": "नारियल"
+      },
+      "wastes": [
+        {
+          "code": "HUSK",
+          "label": {
+            "en": "Husk",
+            "kn": "ತೆಂಗಿನ ಸಿಪ್ಪೆ",
+            "hi": "नारियल छिलका"
+          },
+          "field_or_processing": "processing",
+          "default_unit": "pieces",
+          "typical_conversion": {
+            "t_per_1000_husks": "0.4-0.5 dry (ESTIMATE)"
+          },
+          "fodder_competition": false,
+          "pilot_priority": "backup",
+          "grading_ref": "COCONUT.HUSK",
+          "notes": "",
+          "forms": [
+            {
+              "code": "LOOSE",
+              "label": {
+                "en": "Loose pile",
+                "kn": "ಸಡಿಲ ರಾಶಿ",
+                "hi": "खुला ढेर"
+              },
+              "conditions": [
+                {
+                  "code": "DRY",
+                  "label": {
+                    "en": "Dry",
+                    "kn": "ಒಣ",
+                    "hi": "सूखा"
+                  }
+                },
+                {
+                  "code": "WET",
+                  "label": {
+                    "en": "Wet / damp",
+                    "kn": "ಹಸಿ / ತೇವ",
+                    "hi": "गीला"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "BAGGED",
+              "label": {
+                "en": "In bags",
+                "kn": "ಚೀಲದಲ್ಲಿ",
+                "hi": "बोरी में"
+              },
+              "conditions": [
+                {
+                  "code": "DRY",
+                  "label": {
+                    "en": "Dry",
+                    "kn": "ಒಣ",
+                    "hi": "सूखा"
+                  }
+                },
+                {
+                  "code": "WET",
+                  "label": {
+                    "en": "Wet / damp",
+                    "kn": "ಹಸಿ / ತೇವ",
+                    "hi": "गीला"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "FROND",
+          "label": {
+            "en": "Frond (leaf + stalk)",
+            "kn": "ತೆಂಗಿನ ಗರಿ",
+            "hi": "नारियल पत्ता"
+          },
+          "field_or_processing": "field",
+          "default_unit": "pieces",
+          "typical_conversion": {
+            "kg_per_frond": "3-5 dry (ASSUMPTION)"
+          },
+          "fodder_competition": false,
+          "pilot_priority": "backup",
+          "grading_ref": "GENERIC.MULCH",
+          "notes": "",
+          "forms": [
+            {
+              "code": "WHOLE",
+              "label": {
+                "en": "Whole",
+                "kn": "ಸಂಪೂರ್ಣ",
+                "hi": "पूरा"
+              },
+              "conditions": [
+                {
+                  "code": "DRY",
+                  "label": {
+                    "en": "Dry",
+                    "kn": "ಒಣ",
+                    "hi": "सूखा"
+                  }
+                },
+                {
+                  "code": "GREEN",
+                  "label": {
+                    "en": "Green / fresh",
+                    "kn": "ಹಸಿರು",
+                    "hi": "हरा"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "CHOPPED",
+              "label": {
+                "en": "Chopped",
+                "kn": "ಕತ್ತರಿಸಿದ",
+                "hi": "कटा हुआ"
+              },
+              "conditions": [
+                {
+                  "code": "DRY",
+                  "label": {
+                    "en": "Dry",
+                    "kn": "ಒಣ",
+                    "hi": "सूखा"
+                  }
+                },
+                {
+                  "code": "GREEN",
+                  "label": {
+                    "en": "Green / fresh",
+                    "kn": "ಹಸಿರು",
+                    "hi": "हरा"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "SHELL",
+          "label": {
+            "en": "Shell",
+            "kn": "ತೆಂಗಿನ ಚಿಪ್ಪು",
+            "hi": "नारियल खोल"
+          },
+          "field_or_processing": "processing",
+          "default_unit": "tonnes",
+          "typical_conversion": null,
+          "fodder_competition": false,
+          "pilot_priority": "backup",
+          "grading_ref": "GENERIC.FUEL",
+          "notes": "",
+          "forms": [
+            {
+              "code": "LOOSE",
+              "label": {
+                "en": "Loose pile",
+                "kn": "ಸಡಿಲ ರಾಶಿ",
+                "hi": "खुला ढेर"
+              },
+              "conditions": [
+                {
+                  "code": "DRY",
+                  "label": {
+                    "en": "Dry",
+                    "kn": "ಒಣ",
+                    "hi": "सूखा"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "BAGGED",
+              "label": {
+                "en": "In bags",
+                "kn": "ಚೀಲದಲ್ಲಿ",
+                "hi": "बोरी में"
+              },
+              "conditions": [
+                {
+                  "code": "DRY",
+                  "label": {
+                    "en": "Dry",
+                    "kn": "ಒಣ",
+                    "hi": "सूखा"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "SPATHE_BUNCH",
+          "label": {
+            "en": "Spathe / empty bunch",
+            "kn": "ಹೊಂಬಾಳೆ / ಖಾಲಿ ಗೊನೆ",
+            "hi": "नारियल का फूल-आवरण / खाली गुच्छा"
+          },
+          "field_or_processing": "field",
+          "default_unit": "tonnes",
+          "typical_conversion": null,
+          "fodder_competition": false,
+          "pilot_priority": "backup",
+          "grading_ref": "GENERIC.MULCH",
+          "notes": "",
+          "forms": [
+            {
+              "code": "LOOSE",
+              "label": {
+                "en": "Loose pile",
+                "kn": "ಸಡಿಲ ರಾಶಿ",
+                "hi": "खुला ढेर"
+              },
+              "conditions": [
+                {
+                  "code": "DRY",
+                  "label": {
+                    "en": "Dry",
+                    "kn": "ಒಣ",
+                    "hi": "सूखा"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "SUGARCANE",
+      "label": {
+        "en": "Sugarcane",
+        "kn": "ಕಬ್ಬು",
+        "hi": "गन्ना"
+      },
+      "wastes": [
+        {
+          "code": "TRASH",
+          "label": {
+            "en": "Dry leaves (trash)",
+            "kn": "ಕಬ್ಬಿನ ಒಣ ಸೋಗೆ",
+            "hi": "गन्ने की सूखी पत्ती"
+          },
+          "field_or_processing": "field",
+          "default_unit": "tonnes",
+          "typical_conversion": {
+            "t_per_acre": "2-4 (FACT S25,S26)"
+          },
+          "fodder_competition": false,
+          "pilot_priority": "backup",
+          "grading_ref": "STRAW_TRASH",
+          "notes": "Mostly burned in field (S25,S26).",
+          "forms": [
+            {
+              "code": "LOOSE",
+              "label": {
+                "en": "Loose pile",
+                "kn": "ಸಡಿಲ ರಾಶಿ",
+                "hi": "खुला ढेर"
+              },
+              "conditions": [
+                {
+                  "code": "DRY",
+                  "label": {
+                    "en": "Dry",
+                    "kn": "ಒಣ",
+                    "hi": "सूखा"
+                  }
+                },
+                {
+                  "code": "WET",
+                  "label": {
+                    "en": "Wet / damp",
+                    "kn": "ಹಸಿ / ತೇವ",
+                    "hi": "गीला"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "BALED",
+              "label": {
+                "en": "Bales",
+                "kn": "ಬೇಲ್",
+                "hi": "गांठ (बेल)"
+              },
+              "conditions": [
+                {
+                  "code": "DRY",
+                  "label": {
+                    "en": "Dry",
+                    "kn": "ಒಣ",
+                    "hi": "सूखा"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "CHOPPED",
+              "label": {
+                "en": "Chopped",
+                "kn": "ಕತ್ತರಿಸಿದ",
+                "hi": "कटा हुआ"
+              },
+              "conditions": [
+                {
+                  "code": "DRY",
+                  "label": {
+                    "en": "Dry",
+                    "kn": "ಒಣ",
+                    "hi": "सूखा"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "TOPS",
+          "label": {
+            "en": "Green tops",
+            "kn": "ಕಬ್ಬಿನ ಸುಳಿ",
+            "hi": "गन्ने का अगोला"
+          },
+          "field_or_processing": "field",
+          "default_unit": "tonnes",
+          "typical_conversion": null,
+          "fodder_competition": true,
+          "pilot_priority": "excluded",
+          "grading_ref": null,
+          "notes": "Usually cattle feed.",
+          "forms": [
+            {
+              "code": "LOOSE",
+              "label": {
+                "en": "Loose pile",
+                "kn": "ಸಡಿಲ ರಾಶಿ",
+                "hi": "खुला ढेर"
+              },
+              "conditions": [
+                {
+                  "code": "GREEN",
+                  "label": {
+                    "en": "Green / fresh",
+                    "kn": "ಹಸಿರು",
+                    "hi": "हरा"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "MAIZE",
+      "label": {
+        "en": "Maize",
+        "kn": "ಮೆಕ್ಕೆಜೋಳ",
+        "hi": "मक्का"
+      },
+      "wastes": [
+        {
+          "code": "COB",
+          "label": {
+            "en": "Empty cob",
+            "kn": "ಜೋಳದ ದಿಂಡು",
+            "hi": "मक्के का भुट्टा (दाने रहित)"
+          },
+          "field_or_processing": "processing",
+          "default_unit": "tonnes",
+          "typical_conversion": {
+            "kg_per_bag": "25-40 (ASSUMPTION)"
+          },
+          "fodder_competition": false,
+          "pilot_priority": "backup",
+          "grading_ref": "GENERIC.FUEL",
+          "notes": "",
+          "forms": [
+            {
+              "code": "LOOSE",
+              "label": {
+                "en": "Loose pile",
+                "kn": "ಸಡಿಲ ರಾಶಿ",
+                "hi": "खुला ढेर"
+              },
+              "conditions": [
+                {
+                  "code": "DRY",
+                  "label": {
+                    "en": "Dry",
+                    "kn": "ಒಣ",
+                    "hi": "सूखा"
+                  }
+                },
+                {
+                  "code": "WET",
+                  "label": {
+                    "en": "Wet / damp",
+                    "kn": "ಹಸಿ / ತೇವ",
+                    "hi": "गीला"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "BAGGED",
+              "label": {
+                "en": "In bags",
+                "kn": "ಚೀಲದಲ್ಲಿ",
+                "hi": "बोरी में"
+              },
+              "conditions": [
+                {
+                  "code": "DRY",
+                  "label": {
+                    "en": "Dry",
+                    "kn": "ಒಣ",
+                    "hi": "सूखा"
+                  }
+                },
+                {
+                  "code": "WET",
+                  "label": {
+                    "en": "Wet / damp",
+                    "kn": "ಹಸಿ / ತೇವ",
+                    "hi": "गीला"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "HUSK",
+          "label": {
+            "en": "Cob husk",
+            "kn": "ಜೋಳದ ಸಿಪ್ಪೆ",
+            "hi": "मक्के का छिलका"
+          },
+          "field_or_processing": "processing",
+          "default_unit": "tonnes",
+          "typical_conversion": null,
+          "fodder_competition": false,
+          "pilot_priority": "backup",
+          "grading_ref": "GENERIC.MULCH",
+          "notes": "",
+          "forms": [
+            {
+              "code": "LOOSE",
+              "label": {
+                "en": "Loose pile",
+                "kn": "ಸಡಿಲ ರಾಶಿ",
+                "hi": "खुला ढेर"
+              },
+              "conditions": [
+                {
+                  "code": "DRY",
+                  "label": {
+                    "en": "Dry",
+                    "kn": "ಒಣ",
+                    "hi": "सूखा"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "STOVER",
+          "label": {
+            "en": "Stalks",
+            "kn": "ಜೋಳದ ದಂಟು",
+            "hi": "मक्के का डंठल"
+          },
+          "field_or_processing": "field",
+          "default_unit": "tonnes",
+          "typical_conversion": null,
+          "fodder_competition": true,
+          "pilot_priority": "backup",
+          "grading_ref": "STRAW_TRASH",
+          "notes": "",
+          "forms": [
+            {
+              "code": "LOOSE",
+              "label": {
+                "en": "Loose pile",
+                "kn": "ಸಡಿಲ ರಾಶಿ",
+                "hi": "खुला ढेर"
+              },
+              "conditions": [
+                {
+                  "code": "DRY",
+                  "label": {
+                    "en": "Dry",
+                    "kn": "ಒಣ",
+                    "hi": "सूखा"
+                  }
+                },
+                {
+                  "code": "GREEN",
+                  "label": {
+                    "en": "Green / fresh",
+                    "kn": "ಹಸಿರು",
+                    "hi": "हरा"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "BALED",
+              "label": {
+                "en": "Bales",
+                "kn": "ಬೇಲ್",
+                "hi": "गांठ (बेल)"
+              },
+              "conditions": [
+                {
+                  "code": "DRY",
+                  "label": {
+                    "en": "Dry",
+                    "kn": "ಒಣ",
+                    "hi": "सूखा"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "CHOPPED",
+              "label": {
+                "en": "Chopped",
+                "kn": "ಕತ್ತರಿಸಿದ",
+                "hi": "कटा हुआ"
+              },
+              "conditions": [
+                {
+                  "code": "DRY",
+                  "label": {
+                    "en": "Dry",
+                    "kn": "ಒಣ",
+                    "hi": "सूखा"
+                  }
+                },
+                {
+                  "code": "GREEN",
+                  "label": {
+                    "en": "Green / fresh",
+                    "kn": "ಹಸಿರು",
+                    "hi": "हरा"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "PADDY",
+      "label": {
+        "en": "Paddy",
+        "kn": "ಭತ್ತ",
+        "hi": "धान"
+      },
+      "regions": [
+        "SOUTH",
+        "NORTH"
+      ],
+      "wastes": [
+        {
+          "code": "STRAW",
+          "label": {
+            "en": "Straw",
+            "kn": "ಭತ್ತದ ಹುಲ್ಲು",
+            "hi": "पुआल"
+          },
+          "field_or_processing": "field",
+          "default_unit": "tonnes",
+          "typical_conversion": {
+            "soodi_kg": "8-15 (ASSUMPTION)",
+            "bale_kg": "15-25 small square (ASSUMPTION)"
+          },
+          "fodder_competition": true,
+          "pilot_priority": "paid_input_south; lead_north",
+          "grading_ref": "STRAW_TRASH",
+          "notes": "Fodder; buy only deliberately (e.g. mushroom substrate).",
+          "forms": [
+            {
+              "code": "LOOSE",
+              "label": {
+                "en": "Loose pile",
+                "kn": "ಸಡಿಲ ರಾಶಿ",
+                "hi": "खुला ढेर"
+              },
+              "conditions": [
+                {
+                  "code": "DRY",
+                  "label": {
+                    "en": "Dry",
+                    "kn": "ಒಣ",
+                    "hi": "सूखा"
+                  }
+                },
+                {
+                  "code": "WET",
+                  "label": {
+                    "en": "Wet / damp",
+                    "kn": "ಹಸಿ / ತೇವ",
+                    "hi": "गीला"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "BALED",
+              "label": {
+                "en": "Bales",
+                "kn": "ಬೇಲ್",
+                "hi": "गांठ (बेल)"
+              },
+              "conditions": [
+                {
+                  "code": "DRY",
+                  "label": {
+                    "en": "Dry",
+                    "kn": "ಒಣ",
+                    "hi": "सूखा"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "CHOPPED",
+              "label": {
+                "en": "Chopped",
+                "kn": "ಕತ್ತರಿಸಿದ",
+                "hi": "कटा हुआ"
+              },
+              "conditions": [
+                {
+                  "code": "DRY",
+                  "label": {
+                    "en": "Dry",
+                    "kn": "ಒಣ",
+                    "hi": "सूखा"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "GROUNDNUT",
+      "label": {
+        "en": "Groundnut",
+        "kn": "ಕಡಲೆಕಾಯಿ",
+        "hi": "मूंगफली"
+      },
+      "wastes": [
+        {
+          "code": "SHELL",
+          "label": {
+            "en": "Shell",
+            "kn": "ಕಡಲೆಕಾಯಿ ಸಿಪ್ಪೆ",
+            "hi": "मूंगफली का छिलका"
+          },
+          "field_or_processing": "processing",
+          "default_unit": "tonnes",
+          "typical_conversion": null,
+          "fodder_competition": false,
+          "pilot_priority": "later",
+          "grading_ref": "GENERIC.FUEL",
+          "notes": "",
+          "forms": [
+            {
+              "code": "LOOSE",
+              "label": {
+                "en": "Loose pile",
+                "kn": "ಸಡಿಲ ರಾಶಿ",
+                "hi": "खुला ढेर"
+              },
+              "conditions": [
+                {
+                  "code": "DRY",
+                  "label": {
+                    "en": "Dry",
+                    "kn": "ಒಣ",
+                    "hi": "सूखा"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "BAGGED",
+              "label": {
+                "en": "In bags",
+                "kn": "ಚೀಲದಲ್ಲಿ",
+                "hi": "बोरी में"
+              },
+              "conditions": [
+                {
+                  "code": "DRY",
+                  "label": {
+                    "en": "Dry",
+                    "kn": "ಒಣ",
+                    "hi": "सूखा"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "BANANA",
+      "label": {
+        "en": "Banana",
+        "kn": "ಬಾಳೆ",
+        "hi": "केला"
+      },
+      "wastes": [
+        {
+          "code": "PSEUDOSTEM",
+          "label": {
+            "en": "Stem (trunk)",
+            "kn": "ಬಾಳೆ ದಿಂಡು",
+            "hi": "केले का तना"
+          },
+          "field_or_processing": "field",
+          "default_unit": "tonnes",
+          "typical_conversion": null,
+          "fodder_competition": false,
+          "pilot_priority": "weak",
+          "grading_ref": null,
+          "notes": "~90% water; process on farm only.",
+          "forms": [
+            {
+              "code": "WHOLE",
+              "label": {
+                "en": "Whole",
+                "kn": "ಸಂಪೂರ್ಣ",
+                "hi": "पूरा"
+              },
+              "conditions": [
+                {
+                  "code": "FRESH",
+                  "label": {
+                    "en": "Fresh",
+                    "kn": "ತಾಜಾ",
+                    "hi": "ताज़ा"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "CHOPPED",
+              "label": {
+                "en": "Chopped",
+                "kn": "ಕತ್ತರಿಸಿದ",
+                "hi": "कटा हुआ"
+              },
+              "conditions": [
+                {
+                  "code": "FRESH",
+                  "label": {
+                    "en": "Fresh",
+                    "kn": "ತಾಜಾ",
+                    "hi": "ताज़ा"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "WHEAT",
+      "label": {
+        "en": "Wheat",
+        "kn": "ಗೋಧಿ",
+        "hi": "गेहूं"
+      },
+      "regions": [
+        "NORTH"
+      ],
+      "wastes": [
+        {
+          "code": "STRAW",
+          "label": {
+            "en": "Straw (bhusa)",
+            "kn": "ಗೋಧಿ ಹುಲ್ಲು",
+            "hi": "भूसा"
+          },
+          "field_or_processing": "field",
+          "default_unit": "tonnes",
+          "typical_conversion": null,
+          "fodder_competition": true,
+          "pilot_priority": "excluded",
+          "grading_ref": "STRAW_TRASH",
+          "notes": "Valuable fodder in the north - do not divert.",
+          "forms": [
+            {
+              "code": "LOOSE",
+              "label": {
+                "en": "Loose pile",
+                "kn": "ಸಡಿಲ ರಾಶಿ",
+                "hi": "खुला ढेर"
+              },
+              "conditions": [
+                {
+                  "code": "DRY",
+                  "label": {
+                    "en": "Dry",
+                    "kn": "ಒಣ",
+                    "hi": "सूखा"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "BALED",
+              "label": {
+                "en": "Bales",
+                "kn": "ಬೇಲ್",
+                "hi": "गांठ (बेल)"
+              },
+              "conditions": [
+                {
+                  "code": "DRY",
+                  "label": {
+                    "en": "Dry",
+                    "kn": "ಒಣ",
+                    "hi": "सूखा"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "COTTON",
+      "label": {
+        "en": "Cotton",
+        "kn": "ಹತ್ತಿ",
+        "hi": "कपास"
+      },
+      "regions": [
+        "NORTH"
+      ],
+      "wastes": [
+        {
+          "code": "STALK",
+          "label": {
+            "en": "Stalks",
+            "kn": "ಹತ್ತಿ ಕಡ್ಡಿ",
+            "hi": "कपास की लकड़ी (बनछटी)"
+          },
+          "field_or_processing": "field",
+          "default_unit": "tonnes",
+          "typical_conversion": null,
+          "fodder_competition": false,
+          "pilot_priority": "north_offseason",
+          "grading_ref": "GENERIC.FUEL",
+          "notes": "HYPOTHESIS: Oct-Dec, boiler/briquette feedstock.",
+          "forms": [
+            {
+              "code": "LOOSE",
+              "label": {
+                "en": "Loose pile",
+                "kn": "ಸಡಿಲ ರಾಶಿ",
+                "hi": "खुला ढेर"
+              },
+              "conditions": [
+                {
+                  "code": "DRY",
+                  "label": {
+                    "en": "Dry",
+                    "kn": "ಒಣ",
+                    "hi": "सूखा"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "CHOPPED",
+              "label": {
+                "en": "Chopped",
+                "kn": "ಕತ್ತರಿಸಿದ",
+                "hi": "कटा हुआ"
+              },
+              "conditions": [
+                {
+                  "code": "DRY",
+                  "label": {
+                    "en": "Dry",
+                    "kn": "ಒಣ",
+                    "hi": "सूखा"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "BALED",
+              "label": {
+                "en": "Bales",
+                "kn": "ಬೇಲ್",
+                "hi": "गांठ (बेल)"
+              },
+              "conditions": [
+                {
+                  "code": "DRY",
+                  "label": {
+                    "en": "Dry",
+                    "kn": "ಒಣ",
+                    "hi": "सूखा"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "MUSTARD",
+      "label": {
+        "en": "Mustard",
+        "kn": "ಸಾಸಿವೆ",
+        "hi": "सरसों"
+      },
+      "regions": [
+        "NORTH"
+      ],
+      "wastes": [
+        {
+          "code": "STALK",
+          "label": {
+            "en": "Stalks / residue",
+            "kn": "ಸಾಸಿವೆ ಕಡ್ಡಿ",
+            "hi": "सरसों की तूड़ी/डंठल"
+          },
+          "field_or_processing": "field",
+          "default_unit": "tonnes",
+          "typical_conversion": null,
+          "fodder_competition": false,
+          "pilot_priority": "north_offseason",
+          "grading_ref": "GENERIC.FUEL",
+          "notes": "HYPOTHESIS: Mar-Apr, boilers/brick kilns.",
+          "forms": [
+            {
+              "code": "LOOSE",
+              "label": {
+                "en": "Loose pile",
+                "kn": "ಸಡಿಲ ರಾಶಿ",
+                "hi": "खुला ढेर"
+              },
+              "conditions": [
+                {
+                  "code": "DRY",
+                  "label": {
+                    "en": "Dry",
+                    "kn": "ಒಣ",
+                    "hi": "सूखा"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "BALED",
+              "label": {
+                "en": "Bales",
+                "kn": "ಬೇಲ್",
+                "hi": "गांठ (बेल)"
+              },
+              "conditions": [
+                {
+                  "code": "DRY",
+                  "label": {
+                    "en": "Dry",
+                    "kn": "ಒಣ",
+                    "hi": "सूखा"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "all_codes": [
+    "ARECA.SHEATH.LOOSE.DRY",
+    "ARECA.SHEATH.LOOSE.WET",
+    "ARECA.SHEATH.BUNDLED.DRY",
+    "ARECA.SHEATH.BUNDLED.WET",
+    "ARECA.SHEATH.FLATTENED.DRY",
+    "ARECA.HUSK.LOOSE.DRY",
+    "ARECA.HUSK.LOOSE.WET",
+    "ARECA.FROND.LOOSE.DRY",
+    "ARECA.FROND.LOOSE.WET",
+    "COCONUT.HUSK.LOOSE.DRY",
+    "COCONUT.HUSK.LOOSE.WET",
+    "COCONUT.HUSK.BAGGED.DRY",
+    "COCONUT.HUSK.BAGGED.WET",
+    "COCONUT.FROND.WHOLE.DRY",
+    "COCONUT.FROND.WHOLE.GREEN",
+    "COCONUT.FROND.CHOPPED.DRY",
+    "COCONUT.FROND.CHOPPED.GREEN",
+    "COCONUT.SHELL.LOOSE.DRY",
+    "COCONUT.SHELL.BAGGED.DRY",
+    "COCONUT.SPATHE_BUNCH.LOOSE.DRY",
+    "SUGARCANE.TRASH.LOOSE.DRY",
+    "SUGARCANE.TRASH.LOOSE.WET",
+    "SUGARCANE.TRASH.BALED.DRY",
+    "SUGARCANE.TRASH.CHOPPED.DRY",
+    "SUGARCANE.TOPS.LOOSE.GREEN",
+    "MAIZE.COB.LOOSE.DRY",
+    "MAIZE.COB.LOOSE.WET",
+    "MAIZE.COB.BAGGED.DRY",
+    "MAIZE.COB.BAGGED.WET",
+    "MAIZE.HUSK.LOOSE.DRY",
+    "MAIZE.STOVER.LOOSE.DRY",
+    "MAIZE.STOVER.LOOSE.GREEN",
+    "MAIZE.STOVER.BALED.DRY",
+    "MAIZE.STOVER.CHOPPED.DRY",
+    "MAIZE.STOVER.CHOPPED.GREEN",
+    "PADDY.STRAW.LOOSE.DRY",
+    "PADDY.STRAW.LOOSE.WET",
+    "PADDY.STRAW.BALED.DRY",
+    "PADDY.STRAW.CHOPPED.DRY",
+    "GROUNDNUT.SHELL.LOOSE.DRY",
+    "GROUNDNUT.SHELL.BAGGED.DRY",
+    "BANANA.PSEUDOSTEM.WHOLE.FRESH",
+    "BANANA.PSEUDOSTEM.CHOPPED.FRESH",
+    "WHEAT.STRAW.LOOSE.DRY",
+    "WHEAT.STRAW.BALED.DRY",
+    "COTTON.STALK.LOOSE.DRY",
+    "COTTON.STALK.CHOPPED.DRY",
+    "COTTON.STALK.BALED.DRY",
+    "MUSTARD.STALK.LOOSE.DRY",
+    "MUSTARD.STALK.BALED.DRY"
+  ]
+}

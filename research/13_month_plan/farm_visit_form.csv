@@ -1,0 +1,55 @@
+section,field_id,question_or_measure_en,question_kn_draft,type,unit,example,maps_to_app_table.field
+Visit,visit_date,Visit date and start time,,datetime,,2026-10-20 07:45,FarmVisit.started_at
+Visit,team,Team members present,,text,,Saksham; R2,FarmVisit.team
+Visit,weather,Weather now (sunny/cloudy/rain) + rain last 24 h (ask/forecast),,choice+number,mm,cloudy; 5,WeatherSnapshot.*
+Consent,consent_data,Consent to record data/phone/location,"ನಿಮ್ಮ ಮಾಹಿತಿ ದಾಖಲಿಸಲು ಒಪ್ಪಿಗೆಯೇ?",yes/no,,yes,Farmer.consent_data
+Consent,consent_photos,Consent to take photos of farm/sheaths,"ಫೋಟೋ ತೆಗೆಯಲು ಒಪ್ಪಿಗೆಯೇ?",yes/no,,yes,Farmer.consent_photos
+Farmer,farmer_name,Farmer name (as they wish),,text,,—,Farmer.name
+Farmer,phone,Phone number (with consent),,phone,,—,Farmer.phone
+Farmer,language,Preferred language,,choice,,Kannada,Farmer.language
+Farmer,uses_upi_whatsapp,Uses UPI? WhatsApp? Smartphone?,"ಯುಪಿಐ/ವಾಟ್ಸಾಪ್ ಬಳಸುತ್ತೀರಾ?",multi,,UPI yes; WA yes,Farmer.channels
+Farmer,introduced_by,Introduced by (KVK/RSK/plate unit/neighbour),,choice,,KVK Hirehalli,Farmer.source
+Farm,gps,GPS at gate,,lat/long,,13.3x;76.9x,Farm.location
+Farm,village_taluk,Village / hobli / taluk,,text,,—; Gubbi,Farm.village/taluk
+Farm,areca_acres,Areca area,"ಅಡಿಕೆ ತೋಟ ಎಷ್ಟು ಎಕರೆ?",number,acres,3,Farm.areca_acres
+Farm,palm_count,Palm count (ask + check rows × palms/row),"ಎಷ್ಟು ಮರಗಳಿವೆ?",number,palms,1500,Farm.palm_count
+Farm,palm_age,Age of palms / bearing?,"ಮರಗಳ ವಯಸ್ಸು ಎಷ್ಟು?",number,years,8,Farm.palm_age
+Farm,irrigation,Irrigation type,,choice,,borewell drip,Farm.irrigation
+Farm,other_crops,Other crops (coconut? banana?),,text,,coconut 60 palms,Farm.other_crops
+Sample,sample_palms,Number of marked sample palms,,number,palms,30,SampleCount.palms
+Sample,fresh_count,Fresh fallen sheaths under sample palms,,number,sheaths,95,SampleCount.fresh
+Sample,old_count,Old/brittle sheaths under sample palms,,number,sheaths,60,SampleCount.old
+Sample,weeks_since_fall_est,Farmer's estimate of weeks since last clearing,"ಕೊನೆಯದಾಗಿ ಯಾವಾಗ ಹಾಳೆ ತೆಗೆದಿರಿ?",number,weeks,4,SampleCount.weeks_est
+Sample,cleared,Sample area cleared for recount? (yes/no + date),,yes/no,,yes,SampleCount.cleared_at
+Grade,count_A,Grade A count,,number,sheaths,70,QualityCheck.count_A
+Grade,count_B,Grade B count,,number,sheaths,50,QualityCheck.count_B
+Grade,count_C,Grade C count,,number,sheaths,35,QualityCheck.count_C
+Measure,width_sample_cm,Blade widths of 30 random sheaths,,list,cm,"32,28,...",QualityCheck.width_samples
+Measure,weight_50_A,Weight of 50 Grade A sheaths,,number,kg,13.5,QualityCheck.weight50_A
+Measure,weight_50_B,Weight of 50 Grade B sheaths,,number,kg,10.2,QualityCheck.weight50_B
+Measure,weight_50_C,Weight of 50 Grade C sheaths,,number,kg,9.0,QualityCheck.weight50_C
+Measure,moisture_A,Moisture readings 10 × Grade A,,list,%,"12,14,...",QualityCheck.moisture_A
+Measure,moisture_B,Moisture readings 10 × Grade B,,list,%,,QualityCheck.moisture_B
+Measure,moisture_C,Moisture readings 10 × Grade C,,list,%,,QualityCheck.moisture_C
+Measure,sundry_1kg,1 kg sample: weight after 2 days sun-dry,,number,kg,0.86,QualityCheck.sundry_check
+Stock,stockpile_bundles,Existing stored sheaths (bundles or estimated count) + condition,,text,,~400; dry under shed,Listing.stock_estimate
+Current,current_use,What is done with sheaths now,"ಈಗ ಹಾಳೆಗಳನ್ನು ಏನು ಮಾಡುತ್ತೀರಿ?",multi,,burn as fuel; some sold,Farm.sheath_current_use
+Current,current_buyer,Who buys / how often / price per sheath,"ಯಾರು ಖರೀದಿಸುತ್ತಾರೆ? ಬೆಲೆ?",text,₹/sheath,plate unit agent; 2x/yr; ₹1,Farm.sheath_current_buyer
+Current,season_pattern,Months with more sheaths / months they rot,"ಯಾವ ತಿಂಗಳಲ್ಲಿ ಹೆಚ್ಚು?",text,,—,Farm.season_notes
+Willing,price_accept_A,Price acceptable for Grade A,,number,₹/sheath,1.2,Farm.price_expect_A
+Willing,price_accept_BC,Price acceptable for B/C,,number,₹/sheath,0.4,Farm.price_expect_BC
+Willing,can_bundle,Can stack dry and tie bundles of 50?,"50 ಹಾಳೆ ಕಟ್ಟು ಕಟ್ಟಬಹುದೇ?",yes/no,,yes,Farm.can_bundle
+Logistics,road_access,Vehicle access (Ace / 14-ft / tractor only),,choice,,14-ft to gate,Farm.vehicle_access
+Logistics,tar_road_km,Distance to tar road,,number,km,0.5,Farm.tar_road_km
+Logistics,storage_spot,Dry storage spot available?,,yes/no+text,,shed 10x10 ft,Farm.storage
+Logistics,best_pickup_time,Best pickup day/time,,text,,morning,Farm.pickup_pref
+Fodder,cattle_count,Cows/buffaloes,"ಎಷ್ಟು ಹಸು/ಎಮ್ಮೆ?",number,animals,3,Farm.cattle
+Fodder,fodder_buy,Dry fodder bought: type and price,"ಒಣ ಮೇವು ಬೆಲೆ?",text,₹/kg or ₹/load,paddy straw ₹8/kg,Farm.fodder_cost
+Fodder,trial_ok,Will try sheath fodder trial?,,yes/no,,yes,FodderTrial.accepted
+Fodder,chaff_cutter,Owns chaff cutter?,,yes/no,,no,Farm.has_chaff_cutter
+Other,other_waste,Other waste burned/available (coconut husk/fronds etc.),,text,,fronds ~20/month,Farm.other_waste
+Other,neighbours,Neighbours growing areca who may join (count),,number,,4,Farm.neighbour_leads
+Photos,photo_ids,Photo file names (per grade close-ups + overview + access + storage),,list,,GUB01_A_01.jpg...,Photo.*
+Close,paid_amount,Amount paid now + UPI ref,,number+text,₹,240; UPI ref,Payment.*
+Close,next_visit,Agreed recount date,,date,,2026-11-11,Task.due_at
+Close,notes,What surprised us / farmer's own words,,text,,—,FarmVisit.notes

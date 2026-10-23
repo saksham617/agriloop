@@ -1,0 +1,1 @@
+trip_id,date,vehicle_id,driver_id,status,stops_farm_ids,destination_org_id,start_time,arrival_time,end_time,km,waiting_min,load_bundles,fill_pct,trip_cost,weather_id,issues
