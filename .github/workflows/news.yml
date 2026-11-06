@@ -1,0 +1,29 @@
+# Refreshes web/public/news.json every morning (06:30 India time) and commits it.
+# When the site is hosted on Vercel/Netlify, each commit redeploys it automatically.
+name: Daily news update
+
+on:
+  schedule:
+    - cron: '0 1 * * *'   # 01:00 UTC = 06:30 IST
+  workflow_dispatch: {}    # also lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node web/scripts/fetch-news.mjs
+      - name: Commit if changed
+        run: |
+          if git diff --quiet web/public/news.json; then echo "No change"; exit 0; fi
+          git config user.name "agriloop-news-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add web/public/news.json
+          git commit -m "Daily news update"
+          git push

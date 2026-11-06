@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+@theme {
+  --color-leaf-50: #f3f8ee;
+  --color-leaf-100: #e2efd5;
+  --color-leaf-600: #4a7a2c;
+  --color-leaf-700: #3b6223;
+  --color-leaf-900: #213812;
+  --color-soil-50: #faf6ef;
+  --color-soil-600: #8a5a2b;
+}
+
+html { font-family: "Noto Sans", "Noto Sans Kannada", "Noto Sans Devanagari", system-ui, sans-serif; }
+body { background: var(--color-soil-50); color: #1f2a1a; }
