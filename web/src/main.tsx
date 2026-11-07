@@ -6,11 +6,14 @@ import './i18n'
 import Layout from './components/Layout'
 import Home from './pages/Home'
 import Guide from './pages/Guide'
-import { About, Login } from './pages/Simple'
+import { About } from './pages/Simple'
+import { Account, Login, Signup } from './pages/Auth'
+import { AuthProvider } from './lib/auth'
 import News from './pages/News'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
+    <AuthProvider>
     <BrowserRouter>
       <Routes>
         <Route element={<Layout />}>
@@ -19,8 +22,11 @@ createRoot(document.getElementById('root')!).render(
           <Route path="news" element={<News />} />
           <Route path="about" element={<About />} />
           <Route path="login" element={<Login />} />
+          <Route path="signup" element={<Signup />} />
+          <Route path="account" element={<Account />} />
         </Route>
       </Routes>
     </BrowserRouter>
+    </AuthProvider>
   </StrictMode>,
 )

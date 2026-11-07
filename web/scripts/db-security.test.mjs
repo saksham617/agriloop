@@ -18,11 +18,13 @@ alter default privileges in schema public grant all on functions to anon, authen
 `)
 await db.exec(fs.readFileSync(M + '0001_core_schema.sql', 'utf8'))
 await db.exec(`insert into auth.users values ('00000000-0000-0000-0000-00000000000a','old@x.in',null)`) // a login made before 0002
-await db.exec(fs.readFileSync(M + '0002_accounts_and_roles.sql', 'utf8'))
-console.log('migrations ran OK')
+for (const f of fs.readdirSync(M).filter((f) => f.endsWith('.sql') && f > '0002').sort()) {
+  await db.exec(fs.readFileSync(M + f, 'utf8'))
+  console.log('ran ' + f)
+}
 
 const A='00000000-0000-0000-0000-00000000000a', E='00000000-0000-0000-0000-00000000000e', T='00000000-0000-0000-0000-00000000000f'
-await db.exec(`insert into auth.users values ('${E}','e@x.in','{"requested_role":"enterprise","display_name":"Buyer Co","district":"Tumakuru","consent_data":true}'),
+await db.exec(`insert into auth.users values ('${E}','e@x.in','{"requested_role":"enterprise","display_name":"Asha","org_name":"Buyer Co","district":"Tumakuru","consent_data":true}'),
                                          ('${T}','t@x.in',null)`)
 let pass = 0, fail = 0
 async function as(uid, sql) {
@@ -33,13 +35,14 @@ async function as(uid, sql) {
 function check(name, ok, info) { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : '  ' + JSON.stringify(info))) }
 let r
 r = await db.query('select user_id, requested_role, role, status, display_name from profiles order by user_id'); 
-check('3 profiles made, all pending, roles from metadata', r.rows.length===3 && r.rows.every(p=>p.status==='pending'&&p.role===null) && r.rows[1].requested_role==='enterprise' && r.rows[1].display_name==='Buyer Co' && r.rows[2].requested_role==='team', r.rows)
+check('3 profiles made, all pending, roles from metadata', r.rows.length===3 && r.rows.every(p=>p.status==='pending'&&p.role===null) && r.rows[1].requested_role==='enterprise' && r.rows[1].display_name==='Asha' && r.rows[2].requested_role==='team', r.rows)
 // pending user
 r = await as(E, `insert into organisations(org_id,name,org_type,district,state,source) values('O1','x','Buyer - other','Tumakuru','KA','test')`); check('pending user cannot add data', !!r.err, r)
 r = await as(E, 'select count(*)::int c from farms'); check('pending user sees no farms', r.rows?.[0].c===0, r)
 r = await as(E, 'select count(*)::int c from profiles'); check('pending user sees only own profile', r.rows?.[0].c===1, r)
 r = await as(E, `update profiles set role='admin', status='approved' where user_id='${E}'`); check('user cannot make self admin', !!r.err, r)
-r = await as(E, `update profiles set display_name='Buyer Pvt Ltd' where user_id='${E}'`); check('user can edit own name', !r.err, r)
+r = await as(E, `select org_name from profiles where user_id='${E}'`); check('organisation name saved at sign-up', r.rows?.[0].org_name==='Buyer Co', r)
+r = await as(E, `update profiles set display_name='Asha K', org_name='Buyer Pvt Ltd' where user_id='${E}'`); check('user can edit own name and organisation', !r.err, r)
 r = await as(E, `update profiles set display_name='hack' where user_id='${T}'`); check('user cannot edit someone else', r.n===0 || !!r.err, r)
 r = await as(E, `insert into profiles(user_id,requested_role) values('${E}','team')`); check('user cannot insert profiles', !!r.err, r)
 r = await as(E, `select approve_user('${E}','admin')`); check('non-admin cannot call approve_user', !!r.err, r)
