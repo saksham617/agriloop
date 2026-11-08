@@ -1,0 +1,305 @@
+import { useState, type FormEvent, type ReactNode } from 'react'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { Section } from '../components/Bits'
+import { supabase } from '../lib/supabase'
+import { authErrorKey, useAuth, type Role } from '../lib/auth'
+
+// ---------- small form pieces ----------
+const input = 'w-full rounded-xl border border-leaf-600/30 bg-white px-4 py-3 text-base focus:border-leaf-600 focus:outline-none'
+const primary = 'w-full rounded-xl bg-leaf-600 px-6 py-3 text-lg font-semibold text-white hover:bg-leaf-700 disabled:opacity-60'
+
+function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+  return (
+    <label className="block">
+      <span className="mb-1 block text-sm font-medium text-leaf-900">{label}</span>
+      {children}
+      {hint && <span className="mt-1 block text-xs text-leaf-900/60">{hint}</span>}
+    </label>
+  )
+}
+
+function Message({ kind, children }: { kind: 'error' | 'ok'; children: ReactNode }) {
+  return (
+    <p role={kind === 'error' ? 'alert' : 'status'}
+      className={`rounded-xl px-4 py-3 text-sm ${kind === 'error' ? 'bg-red-50 text-red-800' : 'bg-leaf-50 text-leaf-900'}`}>
+      {children}
+    </p>
+  )
+}
+
+function Card({ children }: { children: ReactNode }) {
+  return <div className="max-w-md rounded-2xl border border-leaf-600/15 bg-white p-6 shadow-sm">{children}</div>
+}
+
+const site = () => window.location.origin
+
+// ---------- /login ----------
+export function Login() {
+  const { t } = useTranslation()
+  const { session, loading } = useAuth()
+  const navigate = useNavigate()
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [info, setInfo] = useState('')
+
+  if (!loading && session) return <Navigate to="/account" replace />
+
+  async function submit(e: FormEvent) {
+    e.preventDefault()
+    setBusy(true); setError(''); setInfo('')
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
+    setBusy(false)
+    if (error) setError(t(`auth.err.${authErrorKey(error)}`))
+    else navigate('/account')
+  }
+
+  async function forgot() {
+    setError(''); setInfo('')
+    if (!email.trim()) { setError(t('auth.enterEmailFirst')); return }
+    setBusy(true)
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${site()}/account` })
+    setBusy(false)
+    // Same message whether or not the email exists, so nobody can test which emails are registered.
+    if (error && authErrorKey(error) === 'rate') setError(t('auth.err.rate'))
+    else setInfo(t('auth.resetSent'))
+  }
+
+  return (
+    <Section title={t('auth.loginTitle')} intro={t('auth.loginIntro')}>
+      <Card>
+        <form onSubmit={submit} className="space-y-4">
+          <Field label={t('auth.email')}>
+            <input className={input} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          </Field>
+          <Field label={t('auth.password')}>
+            <input className={input} type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+          </Field>
+          {error && <Message kind="error">{error}</Message>}
+          {info && <Message kind="ok">{info}</Message>}
+          <button className={primary} disabled={busy}>{busy ? t('auth.working') : t('auth.loginBtn')}</button>
+          <button type="button" onClick={forgot} disabled={busy} className="text-sm text-leaf-700 underline">{t('auth.forgot')}</button>
+        </form>
+        <p className="mt-6 border-t border-leaf-600/10 pt-4 text-sm text-leaf-900/80">
+          {t('auth.noAccount')} <Link to="/signup" className="font-semibold text-leaf-700 underline">{t('auth.createAccount')}</Link>
+        </p>
+      </Card>
+    </Section>
+  )
+}
+
+// ---------- /signup ----------
+type PublicRole = Extract<Role, 'farmer' | 'processor' | 'enterprise'>
+const PUBLIC_ROLES: PublicRole[] = ['farmer', 'processor', 'enterprise']
+
+export function Signup() {
+  const { t, i18n } = useTranslation()
+  const { session, loading } = useAuth()
+  const [params] = useSearchParams()
+  const start = params.get('role')
+  const [role, setRole] = useState<PublicRole | null>(
+    PUBLIC_ROLES.includes(start as PublicRole) ? (start as PublicRole) : null,
+  )
+  const [f, setF] = useState({ name: '', org: '', email: '', password: '', phone: '', district: '', taluk: '' })
+  const [consent, setConsent] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [sentTo, setSentTo] = useState('')
+  const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value })
+
+  if (!loading && session) return <Navigate to="/account" replace />
+
+  async function submit(e: FormEvent) {
+    e.preventDefault()
+    setError('')
+    if (f.password.length < 8) { setError(t('auth.err.short')); return }
+    if (!consent) { setError(t('auth.err.consent')); return }
+    setBusy(true)
+    const { data, error } = await supabase.auth.signUp({
+      email: f.email.trim(),
+      password: f.password,
+      options: {
+        emailRedirectTo: `${site()}/account`,
+        data: {
+          requested_role: role,
+          display_name: f.name.trim(),
+          org_name: f.org.trim(),
+          phone: f.phone.trim() || null,
+          district: f.district.trim(),
+          taluk: f.taluk.trim() || null,
+          language: i18n.language,
+          consent_data: true,
+        },
+      },
+    })
+    setBusy(false)
+    if (error) { setError(t(`auth.err.${authErrorKey(error)}`)); return }
+    // With email confirmation on, Supabase returns no session until the link is clicked.
+    // For an email that is already registered it also returns a user with no identities.
+    if (data.user && data.user.identities?.length === 0) { setError(t('auth.err.exists')); return }
+    if (!data.session) setSentTo(f.email.trim())
+  }
+
+  if (sentTo) {
+    return (
+      <Section title={t('auth.checkEmailTitle')}>
+        <Card>
+          <p className="text-leaf-900/85">{t('auth.checkEmail', { email: sentTo })}</p>
+          <Link to="/login" className="mt-4 inline-block font-semibold text-leaf-700 underline">{t('auth.loginBtn')}</Link>
+        </Card>
+      </Section>
+    )
+  }
+
+  return (
+    <Section title={t('auth.signupTitle')} intro={t('auth.signupIntro')}>
+      <p className="mb-3 font-medium text-leaf-900">{t('auth.iAm')}</p>
+      <div className="grid max-w-3xl gap-3 sm:grid-cols-3" role="radiogroup">
+        {PUBLIC_ROLES.map((r) => (
+          <button key={r} type="button" role="radio" aria-checked={role === r} onClick={() => setRole(r)}
+            className={`rounded-2xl border-2 bg-white p-5 text-left font-semibold text-leaf-900 hover:border-leaf-600/60 ${role === r ? 'border-leaf-600 ring-2 ring-leaf-600/20' : 'border-leaf-600/15'}`}>
+            {t(`login.${r}`)}
+          </button>
+        ))}
+      </div>
+
+      {role === 'farmer' && (
+        <div className="mt-6 max-w-2xl">
+          <Message kind="ok">{t('auth.farmerNote')} <Link to="/about" className="underline">{t('nav.about')}</Link></Message>
+        </div>
+      )}
+
+      {(role === 'processor' || role === 'enterprise') && (
+        <div className="mt-6">
+          <Card>
+            <form onSubmit={submit} className="space-y-4">
+              <Field label={t('auth.name')}>
+                <input className={input} required autoComplete="name" value={f.name} onChange={set('name')} />
+              </Field>
+              <Field label={role === 'processor' ? t('auth.orgProcessor') : t('auth.orgEnterprise')}>
+                <input className={input} required autoComplete="organization" value={f.org} onChange={set('org')} />
+              </Field>
+              <Field label={t('auth.email')}>
+                <input className={input} type="email" required autoComplete="email" value={f.email} onChange={set('email')} />
+              </Field>
+              <Field label={t('auth.password')} hint={t('auth.passwordHint')}>
+                <input className={input} type="password" required minLength={8} autoComplete="new-password" value={f.password} onChange={set('password')} />
+              </Field>
+              <Field label={t('auth.phone')}>
+                <input className={input} type="tel" autoComplete="tel" maxLength={20} value={f.phone} onChange={set('phone')} />
+              </Field>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label={t('auth.district')}>
+                  <input className={input} required maxLength={60} value={f.district} onChange={set('district')} />
+                </Field>
+                <Field label={t('auth.taluk')}>
+                  <input className={input} maxLength={60} value={f.taluk} onChange={set('taluk')} />
+                </Field>
+              </div>
+              <label className="flex items-start gap-3 text-sm text-leaf-900/85">
+                <input type="checkbox" className="mt-1 h-4 w-4" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+                <span>{t('auth.consent')}</span>
+              </label>
+              {error && <Message kind="error">{error}</Message>}
+              <button className={primary} disabled={busy}>{busy ? t('auth.working') : t('auth.signupBtn')}</button>
+            </form>
+          </Card>
+        </div>
+      )}
+
+      <p className="mt-6 text-sm text-leaf-900/80">
+        {t('auth.haveAccount')} <Link to="/login" className="font-semibold text-leaf-700 underline">{t('auth.loginBtn')}</Link>
+      </p>
+    </Section>
+  )
+}
+
+// ---------- /account ----------
+export function Account() {
+  const { t } = useTranslation()
+  const { session, profile, loading, recovering } = useAuth()
+  const navigate = useNavigate()
+
+  if (loading) return <Section title={t('auth.accountTitle')}><p>{t('auth.loading')}</p></Section>
+  if (!session) return <Navigate to="/login" replace />
+  if (recovering) return <SetPassword />
+
+  async function signOut() {
+    await supabase.auth.signOut()
+    navigate('/')
+  }
+
+  const status = profile?.status ?? 'pending'
+  const box = {
+    pending: { title: t('auth.pendingTitle'), text: t('auth.pendingText') },
+    blocked: { title: t('auth.blockedTitle'), text: t('auth.blockedText') },
+    approved: { title: t('auth.approvedTitle', { name: profile?.display_name || session.user.email }), text: t('auth.approvedText') },
+  }[status]
+
+  const rows: [string, string | null | undefined][] = [
+    [t('auth.name'), profile?.display_name],
+    [t('auth.org'), profile?.org_name],
+    [t('auth.email'), session.user.email],
+    [t('auth.phone'), profile?.phone],
+    [t('auth.district'), [profile?.taluk, profile?.district].filter(Boolean).join(', ')],
+    [t('auth.role'), profile ? t(`auth.roles.${profile.role ?? profile.requested_role}`) : null],
+    [t('auth.status'), t(`auth.statuses.${status}`)],
+  ]
+
+  return (
+    <Section title={t('auth.accountTitle')}>
+      <div className="grid max-w-4xl gap-6 md:grid-cols-2">
+        <div className={`rounded-2xl border-2 p-6 ${status === 'approved' ? 'border-leaf-600 bg-leaf-50' : status === 'blocked' ? 'border-red-300 bg-red-50' : 'border-soil-600/40 bg-soil-50'}`}>
+          <h2 className="text-xl font-bold text-leaf-900">{box.title}</h2>
+          <p className="mt-2 text-leaf-900/85">{box.text}</p>
+        </div>
+        <div className="rounded-2xl border border-leaf-600/15 bg-white p-6">
+          <h2 className="mb-3 font-semibold text-leaf-900">{t('auth.details')}</h2>
+          <dl className="space-y-2 text-sm">
+            {rows.filter(([, v]) => v).map(([k, v]) => (
+              <div key={k} className="flex gap-3"><dt className="w-32 shrink-0 text-leaf-900/60">{k}</dt><dd className="text-leaf-900">{v}</dd></div>
+            ))}
+          </dl>
+          <button onClick={signOut} className="mt-6 rounded-xl border-2 border-leaf-600 px-5 py-2 font-semibold text-leaf-700 hover:bg-leaf-50">
+            {t('auth.signOut')}
+          </button>
+        </div>
+      </div>
+    </Section>
+  )
+}
+
+function SetPassword() {
+  const { t } = useTranslation()
+  const { doneRecovering } = useAuth()
+  const [password, setPassword] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  async function submit(e: FormEvent) {
+    e.preventDefault()
+    setError('')
+    if (password.length < 8) { setError(t('auth.err.short')); return }
+    setBusy(true)
+    const { error } = await supabase.auth.updateUser({ password })
+    setBusy(false)
+    if (error) setError(t(`auth.err.${authErrorKey(error)}`))
+    else doneRecovering()
+  }
+
+  return (
+    <Section title={t('auth.setPasswordTitle')}>
+      <Card>
+        <form onSubmit={submit} className="space-y-4">
+          <Field label={t('auth.newPassword')} hint={t('auth.passwordHint')}>
+            <input className={input} type="password" required minLength={8} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          </Field>
+          {error && <Message kind="error">{error}</Message>}
+          <button className={primary} disabled={busy}>{busy ? t('auth.working') : t('auth.savePassword')}</button>
+        </form>
+      </Card>
+    </Section>
+  )
+}

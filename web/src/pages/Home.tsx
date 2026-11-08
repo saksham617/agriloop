@@ -21,10 +21,10 @@ export default function Home() {
           <h1 className="max-w-3xl text-4xl font-extrabold leading-tight text-leaf-900 sm:text-5xl">{t('hero.title')}</h1>
           <p className="mt-4 max-w-2xl text-lg text-leaf-900/80">{t('hero.subtitle')}</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link to="/login?role=farmer" className="rounded-xl bg-leaf-600 px-6 py-3 text-lg font-semibold text-white hover:bg-leaf-700">
+            <Link to="/signup?role=farmer" className="rounded-xl bg-leaf-600 px-6 py-3 text-lg font-semibold text-white hover:bg-leaf-700">
               {t('hero.ctaFarmer')}
             </Link>
-            <Link to="/login?role=buyer" className="rounded-xl border-2 border-leaf-600 bg-white px-6 py-3 text-lg font-semibold text-leaf-700 hover:bg-leaf-50">
+            <Link to="/signup" className="rounded-xl border-2 border-leaf-600 bg-white px-6 py-3 text-lg font-semibold text-leaf-700 hover:bg-leaf-50">
               {t('hero.ctaBuyer')}
             </Link>
           </div>

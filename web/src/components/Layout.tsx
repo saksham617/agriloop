@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { LANGUAGES } from '../i18n'
+import { useAuth } from '../lib/auth'
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `px-3 py-2 rounded-lg text-sm font-medium ${isActive ? 'bg-leaf-100 text-leaf-900' : 'text-leaf-900/80 hover:bg-leaf-50'}`
@@ -25,6 +26,7 @@ export function LanguagePicker() {
 
 export default function Layout() {
   const { t } = useTranslation()
+  const { session } = useAuth()
   return (
     <div className="min-h-screen flex flex-col">
       <header className="sticky top-0 z-10 bg-white/90 backdrop-blur border-b border-leaf-600/15">
@@ -40,8 +42,8 @@ export default function Layout() {
             <NavLink to="/about" className={linkClass}>{t('nav.about')}</NavLink>
           </nav>
           <LanguagePicker />
-          <NavLink to="/login" className="rounded-lg bg-leaf-600 px-4 py-2 text-sm font-semibold text-white hover:bg-leaf-700">
-            {t('nav.login')}
+          <NavLink to={session ? '/account' : '/login'} className="rounded-lg bg-leaf-600 px-4 py-2 text-sm font-semibold text-white hover:bg-leaf-700">
+            {session ? t('auth.account') : t('nav.login')}
           </NavLink>
         </div>
       </header>

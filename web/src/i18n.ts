@@ -1,5 +1,6 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
+import { AUTH_TEXT } from './i18n-auth'
 
 // UI text in English, Kannada and Hindi.
 // Kannada and Hindi are first drafts: a native speaker must check them before launch.
@@ -300,7 +301,11 @@ export const LANGUAGES = [
 ]
 
 i18n.use(initReactI18next).init({
-  resources: { en: { translation: en }, kn: { translation: kn }, hi: { translation: hi } },
+  resources: {
+    en: { translation: { ...en, auth: AUTH_TEXT.en } },
+    kn: { translation: { ...kn, auth: AUTH_TEXT.kn } },
+    hi: { translation: { ...hi, auth: AUTH_TEXT.hi } },
+  },
   lng: localStorage.getItem('lang') ?? 'en',
   fallbackLng: 'en',
   interpolation: { escapeValue: false },
