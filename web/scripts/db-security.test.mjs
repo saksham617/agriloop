@@ -82,4 +82,49 @@ r = await as(A, 'update news_items set visible=false'); check('admin hides news'
 r = await as(null, 'select title from news_items'); check('hidden news not shown to visitors', r.rows?.length===0, r)
 r = await as(A, 'select title from news_items'); check('admin still sees hidden news', r.rows?.length===1, r)
 r = await as(A, 'delete from news_items'); check('admin deletes news', !r.err && r.n===1, r)
+
+// ---- 0005: offers, requests, matches ----
+const F='00000000-0000-0000-0000-0000000000f1', P='00000000-0000-0000-0000-0000000000b1', P2='00000000-0000-0000-0000-0000000000b2', Q='00000000-0000-0000-0000-0000000000c1'
+await db.exec(`insert into auth.users (id, email, raw_user_meta_data) values
+  ('${F}','farmer@x.in','{"requested_role":"farmer"}'), ('${P}','plate@x.in','{"requested_role":"processor"}'),
+  ('${P2}','plate2@x.in','{"requested_role":"processor"}'), ('${Q}','pending@x.in','{"requested_role":"processor"}');
+  update profiles set role = requested_role, status = 'approved' where user_id in ('${F}','${P}','${P2}');
+  update profiles set status = 'approved' where user_id = '${E}';
+  insert into farmers (farmer_id, name, consent_data, consent_photos, consent_date) values ('F001','Test farmer','yes','yes','2026-11-08');`)
+const RAW = (extra='') => `insert into offers (kind, waste_code, grade, quantity, unit, district, taluk, village, price_hint${extra ? ', ' + extra.split('=')[0] : ''}) values ('raw','ARECA.SHEATH.LOOSE.DRY','A',2,'tonnes','Tumakuru','Gubbi','Secret village',3${extra ? ', ' + extra.split('=')[1] : ''}) returning id, owner_id, status, farmer_id`
+r = await as(F, RAW()); check('farmer offers raw waste', !r.err && r.rows[0].owner_id===F && r.rows[0].status==='open', r)
+const fOffer = r.rows?.[0]?.id
+r = await as(F, RAW("status='matched'")); check('farmer cannot create an offer as already matched', !r.err && r.rows[0].status==='open', r)
+r = await as(F, RAW("farmer_id='F001'")); check('farmer cannot attach an offer to another farmer record', !r.err && r.rows[0].farmer_id===null, r)
+r = await as(F, `insert into offers (kind, product, quantity, unit, district) values ('product','Plates',100,'pieces','Tumakuru')`); check('farmer cannot offer products', !!r.err, r)
+r = await as(F, `insert into requests (kind, waste_code, quantity, unit, district) values ('raw','ARECA.SHEATH.LOOSE.DRY',1,'tonnes','Tumakuru')`); check('farmer cannot post requests', !!r.err, r)
+r = await as(P, `insert into offers (kind, product, quantity, unit, district) values ('product','Areca plates 10 inch',5000,'pieces','Tumakuru')`); check('factory offers products', !r.err, r)
+r = await as(P, `insert into requests (kind, waste_code, grade, quantity, unit, frequency, district, price_max) values ('raw','ARECA.SHEATH.LOOSE.DRY','A',5,'tonnes','monthly','Tumakuru',4) returning id`); check('factory requests raw waste', !r.err, r)
+const pReq = r.rows?.[0]?.id
+r = await as(E, `insert into requests (kind, product, quantity, unit, district) values ('product','Areca plates 10 inch',2000,'pieces','Bengaluru Urban')`); check('company requests products', !r.err, r)
+r = await as(E, `insert into requests (kind, waste_code, quantity, unit, district) values ('raw','ARECA.SHEATH.LOOSE.DRY',1,'tonnes','Tumakuru')`); check('company cannot request raw waste', !!r.err, r)
+r = await as(E, `insert into offers (kind, product, quantity, unit, district) values ('product','x plates',1,'pieces','Tumakuru')`); check('company cannot post offers', !!r.err, r)
+r = await as(Q, RAW()); check('pending user cannot post offers', !!r.err, r)
+r = await as(Q, `insert into requests (kind, waste_code, quantity, unit, district) values ('raw','ARECA.SHEATH.LOOSE.DRY',1,'tonnes','Tumakuru')`); check('pending user cannot post requests', !!r.err, r)
+r = await as(P, 'select count(*)::int c from offers where kind = \'raw\''); check("factory cannot see farmers' offers", r.rows?.[0].c===0, r)
+r = await as(P2, 'select count(*)::int c from requests'); check("factory cannot see another factory's requests", r.rows?.[0].c===0, r)
+r = await as(F, 'select count(*)::int c from offers'); check('farmer sees only own offers', r.rows?.[0].c===3, r)
+r = await as(null, 'select * from offers'); check('visitor blocked from offers', !!r.err, r)
+r = await as(F, `update offers set quantity = 3 where id = ${fOffer}`); check('farmer edits own open offer', !r.err && r.n===1, r)
+r = await as(F, `update offers set status = 'matched' where id = ${fOffer}`); check('farmer cannot mark own offer matched', !!r.err, r)
+r = await as(P, `update offers set quantity = 1 where id = ${fOffer}`); check("factory cannot edit a farmer's offer", r.n===0 || !!r.err, r)
+r = await as(F, `delete from offers where id = ${fOffer}`); check('farmer cannot delete (withdraw instead)', r.n===0 || !!r.err, r)
+r = await as(A, 'select count(*)::int c from offers'); check('team sees all offers', r.rows?.[0].c===4, r)
+r = await as(A, `insert into matches (offer_id, request_id, quantity, unit, price_to_seller, price_to_buyer, status) values (${fOffer}, ${pReq}, 2, 'tonnes', 2.5, 3.5, 'agreed')`); check('team creates a match', !r.err, r)
+r = await as(F, 'select * from my_matches()'); check('farmer sees own match with seller price only', r.rows?.length===1 && r.rows[0].my_side==='seller' && Number(r.rows[0].my_price)===2.5 && r.rows[0].my_request_id===null, r)
+r = await as(P, 'select * from my_matches()'); check('factory sees own match with buyer price and taluk only', r.rows?.length===1 && r.rows[0].my_side==='buyer' && Number(r.rows[0].my_price)===3.5 && r.rows[0].from_taluk==='Gubbi' && !JSON.stringify(r.rows[0]).includes('Secret village'), r)
+r = await as(P2, 'select * from my_matches()'); check('unrelated factory sees no matches', r.rows?.length===0, r)
+r = await as(F, 'select count(*)::int c from matches'); check('non-team cannot read matches table', r.rows?.[0].c===0, r)
+r = await as(F, `insert into matches (offer_id, request_id, quantity, unit) values (${fOffer}, ${pReq}, 1, 'tonnes')`); check('non-team cannot create matches', !!r.err, r)
+r = await as(F, `update offers set status = 'withdrawn' where id = ${fOffer}`); check('farmer withdraws own offer', !r.err && r.n===1, r)
+r = await as(F, `update offers set status = 'open' where id = ${fOffer}`); check('withdrawn offer is locked for the farmer', r.n===0, r)
+r = await as(A, `insert into offers (farmer_id, kind, waste_code, grade, quantity, unit, district) values ('F001','raw','ARECA.SHEATH.LOOSE.DRY','B',1,'tonnes','Tumakuru') returning owner_id`); check('team enters an offer for a farmer without login', !r.err && r.rows[0].owner_id===null, r)
+r = await as(A, `select link_profile('${F}', 'F001', null)`); check('admin links farmer login to farmer record', !r.err, r)
+r = await as(F, 'select count(*)::int c from offers'); check('linked farmer sees team-entered offer too', r.rows?.[0].c===4, r)
+r = await as(Q, 'select * from my_matches()'); check('pending user sees no matches', r.rows?.length===0, r)
 console.log(`\n${pass} passed, ${fail} failed`)
