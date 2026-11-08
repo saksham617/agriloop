@@ -254,6 +254,11 @@ export function Account() {
         <div className={`rounded-2xl border-2 p-6 ${status === 'approved' ? 'border-leaf-600 bg-leaf-50' : status === 'blocked' ? 'border-red-300 bg-red-50' : 'border-soil-600/40 bg-soil-50'}`}>
           <h2 className="text-xl font-bold text-leaf-900">{box.title}</h2>
           <p className="mt-2 text-leaf-900/85">{box.text}</p>
+          {profile?.role === 'admin' && status === 'approved' && (
+            <Link to="/admin" className="mt-4 inline-block rounded-xl bg-leaf-600 px-5 py-2.5 font-semibold text-white hover:bg-leaf-700">
+              {t('auth.openAdmin')}
+            </Link>
+          )}
         </div>
         <div className="rounded-2xl border border-leaf-600/15 bg-white p-6">
           <h2 className="mb-3 font-semibold text-leaf-900">{t('auth.details')}</h2>

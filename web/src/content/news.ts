@@ -1,4 +1,5 @@
 import { SOURCES } from './sources'
+import { supabase } from '../lib/supabase'
 
 // Hand-picked background articles from research/SOURCES.md.
 // Title, link and year come from SOURCES; "why" is our own one-line note.
@@ -46,7 +47,15 @@ export const BACKGROUND: Article[] = PICKS.filter((p) => SOURCES[p.id]).map((p) 
 
 export type NewsFile = { updatedAt: string; articles: Article[] }
 
+// Automatic feed (public/news.json, refreshed every morning) + news the team added on the admin page.
+// Team-picked items come first; if the database is unreachable the automatic feed still shows.
 export async function loadNews(): Promise<NewsFile> {
+  const [feed, picked] = await Promise.all([loadFeed(), loadPicked()])
+  const seen = new Set(picked.map((a) => a.link))
+  return { updatedAt: feed.updatedAt, articles: [...picked, ...feed.articles.filter((a) => !seen.has(a.link))] }
+}
+
+async function loadFeed(): Promise<NewsFile> {
   try {
     const res = await fetch('/news.json', { cache: 'no-cache' })
     if (!res.ok) throw new Error()
@@ -54,4 +63,19 @@ export async function loadNews(): Promise<NewsFile> {
   } catch {
     return { updatedAt: '', articles: [] }
   }
+}
+
+async function loadPicked(): Promise<Article[]> {
+  const { data, error } = await supabase
+    .from('news_items')
+    .select('title, link, source, published_on, topics, why, local')
+    .eq('visible', true)
+    .order('published_on', { ascending: false, nullsFirst: false })
+    .order('created_at', { ascending: false })
+    .limit(20)
+  if (error || !data) return []
+  return data.map((n) => ({
+    title: n.title, link: n.link, source: n.source, date: n.published_on,
+    topics: n.topics ?? [], why: n.why ?? undefined, local: n.local,
+  }))
 }

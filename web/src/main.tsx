@@ -9,6 +9,7 @@ import Guide from './pages/Guide'
 import { About } from './pages/Simple'
 import { Account, Login, Signup } from './pages/Auth'
 import { AuthProvider } from './lib/auth'
+import Admin from './pages/Admin'
 import News from './pages/News'
 
 createRoot(document.getElementById('root')!).render(
@@ -24,6 +25,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="login" element={<Login />} />
           <Route path="signup" element={<Signup />} />
           <Route path="account" element={<Account />} />
+          <Route path="admin" element={<Admin />} />
         </Route>
       </Routes>
     </BrowserRouter>
