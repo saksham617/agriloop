@@ -8,7 +8,7 @@ const db = new PGlite()
 await db.exec(`
 create role anon nologin; create role authenticated nologin;
 create schema auth;
-create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb);
+create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb, created_at timestamptz default now(), last_sign_in_at timestamptz, email_confirmed_at timestamptz);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 grant usage on schema auth to anon, authenticated;
 grant execute on function auth.uid() to anon, authenticated;
@@ -17,14 +17,14 @@ alter default privileges in schema public grant all on tables to anon, authentic
 alter default privileges in schema public grant all on functions to anon, authenticated;
 `)
 await db.exec(fs.readFileSync(M + '0001_core_schema.sql', 'utf8'))
-await db.exec(`insert into auth.users values ('00000000-0000-0000-0000-00000000000a','old@x.in',null)`) // a login made before 0002
+await db.exec(`insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000000a','old@x.in')`) // a login made before 0002
 for (const f of fs.readdirSync(M).filter((f) => f.endsWith('.sql') && f > '0002').sort()) {
   await db.exec(fs.readFileSync(M + f, 'utf8'))
   console.log('ran ' + f)
 }
 
 const A='00000000-0000-0000-0000-00000000000a', E='00000000-0000-0000-0000-00000000000e', T='00000000-0000-0000-0000-00000000000f'
-await db.exec(`insert into auth.users values ('${E}','e@x.in','{"requested_role":"enterprise","display_name":"Asha","org_name":"Buyer Co","district":"Tumakuru","consent_data":true}'),
+await db.exec(`insert into auth.users (id, email, raw_user_meta_data) values ('${E}','e@x.in','{"requested_role":"enterprise","display_name":"Asha","org_name":"Buyer Co","district":"Tumakuru","consent_data":true}'),
                                          ('${T}','t@x.in',null)`)
 let pass = 0, fail = 0
 async function as(uid, sql) {
@@ -66,4 +66,20 @@ r = await as(A, `select set_user_status('${T}','blocked')`); check('admin blocks
 r = await as(T, 'select count(*)::int c from organisations'); check('blocked team member sees nothing', r.rows?.[0].c===0, r)
 r = await as(A, `select set_user_status('${A}','blocked')`); check('admin cannot block self', !!r.err, r)
 r = await as(A, 'select count(*)::int c from event_log where table_name=\'profiles\''); check('profile changes are logged', r.rows?.[0].c>0, r)
+
+// ---- 0004: admin user list + hand-picked news ----
+r = await as(A, 'select email, status from admin_list_users()'); check('admin lists all users with emails', r.rows?.length===3 && r.rows.some(u=>u.email==='e@x.in'), r)
+r = await as(E, 'select * from admin_list_users()'); check('non-admin cannot list users', !!r.err, r)
+r = await as(null, 'select * from admin_list_users()'); check('visitor cannot list users', !!r.err, r)
+const NEWS = `insert into news_items(title, link, source, topics, why) values ('Areca plate units in Tumakuru', 'https://example.com/a', 'Test source', '{Areca}', 'test')`
+r = await as(E, NEWS); check('non-admin cannot add news', !!r.err, r)
+r = await as(null, NEWS); check('visitor cannot add news', !!r.err, r)
+r = await as(A, NEWS); check('admin adds news', !r.err, r)
+r = await as(A, `insert into news_items(title, link, source) values ('Bad link item', 'javascript:alert(1)', 'x source')`); check('news link must start with http', !!r.err, r)
+r = await as(null, 'select title from news_items'); check('visitor reads visible news', r.rows?.length===1, r)
+r = await as(E, 'update news_items set title=\'hacked title\''); check('non-admin cannot edit news', r.n===0 || !!r.err, r)
+r = await as(A, 'update news_items set visible=false'); check('admin hides news', !r.err && r.n===1, r)
+r = await as(null, 'select title from news_items'); check('hidden news not shown to visitors', r.rows?.length===0, r)
+r = await as(A, 'select title from news_items'); check('admin still sees hidden news', r.rows?.length===1, r)
+r = await as(A, 'delete from news_items'); check('admin deletes news', !r.err && r.n===1, r)
 console.log(`\n${pass} passed, ${fail} failed`)
