@@ -1,6 +1,6 @@
 # Phase B plan: accounts and role views
 
-Status: **draft for Saksham to approve**. Nothing below is built yet.
+Status (8 Nov 2026): **B1–B4 done.** B1 security (0002), B2 login/sign-up (0003), B3 admin dashboard (0004), B4 offers/requests/matches database (0005). Public sign-up is still switched off.
 
 ## 0. Problem found while planning (fix first)
 
