@@ -107,7 +107,7 @@ function Users({ me }: { me: string }) {
   return (
     <div>
       <p className="mb-4 text-sm text-leaf-900/70">
-        {rows.length} accounts · <b>{counts.pending} waiting</b> · {counts.approved} approved · {counts.blocked} paused
+        {rows.length} {rows.length === 1 ? 'account' : 'accounts'} · <b>{counts.pending} waiting</b> · {counts.approved} approved · {counts.blocked} paused
       </p>
       {error && <p role="alert" className="mb-4 rounded-lg bg-red-50 px-4 py-2 text-sm text-red-800">{error}</p>}
       <div className="space-y-3">
