@@ -14,9 +14,10 @@ const input = 'w-full rounded-xl border border-leaf-600/30 bg-white px-3 py-2.5 
 const primaryBtn = 'rounded-xl bg-leaf-600 px-5 py-2.5 font-semibold text-white hover:bg-leaf-700 disabled:opacity-60'
 const outlineBtn = 'rounded-xl border-2 border-leaf-600 px-4 py-2 font-semibold text-leaf-700 hover:bg-leaf-50'
 
-type Tab = 'need' | 'sell' | 'buy' | 'matches'
+type Tab = 'need' | 'sell' | 'buy' | 'have' | 'matches'
 type WasteCode = { code: string; crop: string; waste: string; form: string; condition: string }
-type Mode = 'need' | 'sell' | 'buy' // need = factory wants raw waste; sell = factory offers product; buy = company wants product
+// need = factory wants raw waste; sell = factory offers product; buy = company wants product; have = farmer offers raw waste
+type Mode = 'need' | 'sell' | 'buy' | 'have'
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
@@ -49,19 +50,19 @@ function useDate() {
 
 export function RoleDashboard({ profile }: { profile: Profile }) {
   const { t } = useTranslation()
-  const isFactory = profile.role === 'processor'
-  const tabs: Tab[] = isFactory ? ['need', 'sell', 'matches'] : ['buy', 'matches']
+  const tabs: Tab[] = profile.role === 'processor' ? ['need', 'sell', 'matches']
+    : profile.role === 'farmer' ? ['have', 'matches'] : ['buy', 'matches']
   const [tab, setTab] = useState<Tab>(tabs[0])
 
   return (
     <div className="mt-10 max-w-4xl">
       <h2 className="text-2xl font-bold text-leaf-900">{t('market.dashTitle')}</h2>
-      <p className="mt-2 text-leaf-900/80">{t('market.dashIntro')}</p>
+      <p className="mt-2 text-leaf-900/80">{profile.role === 'farmer' ? t('market.farmerIntro') : t('market.dashIntro')}</p>
       <div className="mt-5 flex flex-wrap gap-2" role="tablist">
         {tabs.map((k) => (
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
             className={`rounded-xl px-4 py-2 font-semibold ${tab === k ? 'bg-leaf-600 text-white' : 'border border-leaf-600/30 bg-white text-leaf-800 hover:bg-leaf-50'}`}>
-            {t(`market.tabs.${k}`)}
+            {t(`market.tabs.${k === 'matches' && profile.role === 'farmer' ? 'sales' : k}`)}
           </button>
         ))}
       </div>
@@ -77,8 +78,8 @@ function Listings({ mode, profile }: { mode: Mode; profile: Profile }) {
   const { t } = useTranslation()
   const wasteLabel = useWasteLabel()
   const date = useDate()
-  const isOffer = mode === 'sell'
-  const kind: Kind = mode === 'need' ? 'raw' : 'product'
+  const isOffer = mode === 'sell' || mode === 'have'
+  const kind: Kind = mode === 'need' || mode === 'have' ? 'raw' : 'product'
   const [rows, setRows] = useState<(Offer | BuyRequest)[] | null>(null)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -100,8 +101,8 @@ function Listings({ mode, profile }: { mode: Mode; profile: Profile }) {
     else { setNotice(''); load() }
   }
 
-  const addLabel = { need: t('market.addNeed'), sell: t('market.addSell'), buy: t('market.addBuy') }[mode]
-  const emptyLabel = { need: t('market.emptyNeed'), sell: t('market.emptySell'), buy: t('market.emptyBuy') }[mode]
+  const addLabel = { need: t('market.addNeed'), sell: t('market.addSell'), buy: t('market.addBuy'), have: t('market.addHave') }[mode]
+  const emptyLabel = { need: t('market.emptyNeed'), sell: t('market.emptySell'), buy: t('market.emptyBuy'), have: t('market.emptyHave') }[mode]
 
   return (
     <div>
@@ -144,8 +145,11 @@ function Listings({ mode, profile }: { mode: Mode; profile: Profile }) {
                   <span className={`rounded-full px-3 py-1 text-xs font-semibold ${r.status === 'open' ? 'bg-leaf-100 text-leaf-800' : r.status === 'matched' ? 'bg-sky-100 text-sky-800' : 'bg-stone-200 text-stone-700'}`}>
                     {t(`market.listing.${r.status}`)}
                   </span>
-                  {r.status === 'open' && (
+                  {r.status === 'open' && r.owner_id === profile.user_id && (
                     <button className={outlineBtn} onClick={() => withdraw(r.id)}>{t('market.withdraw')}</button>
+                  )}
+                  {r.status === 'open' && r.owner_id !== profile.user_id && (
+                    <span className="max-w-40 text-xs text-leaf-900/60">{t('market.callToChange')}</span>
                   )}
                 </div>
               </div>
@@ -163,13 +167,13 @@ function ListingForm({ mode, profile, onCancel, onSaved }: {
 }) {
   const { t } = useTranslation()
   const wasteLabel = useWasteLabel()
-  const isRaw = mode === 'need'
-  const isOffer = mode === 'sell'
+  const isRaw = mode === 'need' || mode === 'have'
+  const isOffer = mode === 'sell' || mode === 'have'
   const [codes, setCodes] = useState<WasteCode[]>([])
   const [f, setF] = useState({
     waste_code: '', product: '', grade: '' as Grade | '', quantity: '', unit: (isRaw ? 'tonnes' : 'pieces') as Unit,
     frequency: 'once' as 'once' | 'weekly' | 'monthly', date: '', district: profile.district ?? '', taluk: profile.taluk ?? '',
-    price: '', notes: '',
+    price: '', notes: '', village: '',
   })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -200,7 +204,7 @@ function ListingForm({ mode, profile, onCancel, onSaved }: {
     const price = f.price === '' ? null : Number(f.price)
     setBusy(true)
     const { error } = isOffer
-      ? await addOffer({ ...common, ready_from: f.date || null, price_hint: price })
+      ? await addOffer({ ...common, ready_from: f.date || null, price_hint: price, ...(mode === 'have' ? { village: f.village.trim() || null } : {}) })
       : await addRequest({ ...common, frequency: f.frequency, needed_by: f.date || null, price_max: price })
     setBusy(false)
     if (error) setError(t('market.saveError'))
@@ -255,6 +259,11 @@ function ListingForm({ mode, profile, onCancel, onSaved }: {
       <Field label={t('market.taluk')}>
         <input className={input} value={f.taluk} onChange={set('taluk')} maxLength={60} />
       </Field>
+      {mode === 'have' && (
+        <Field label={t('market.village')} hint={t('market.privateNote')}>
+          <input className={input} value={f.village} onChange={set('village')} maxLength={80} />
+        </Field>
+      )}
       <Field label={isOffer ? t('market.priceHint') : t('market.priceMax')} hint={t('market.privateNote')}>
         <input className={input} type="number" min="0" step="any" inputMode="decimal" value={f.price} onChange={set('price')} />
       </Field>
