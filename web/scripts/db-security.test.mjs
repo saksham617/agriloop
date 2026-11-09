@@ -8,7 +8,16 @@ const db = new PGlite()
 await db.exec(`
 create role anon nologin; create role authenticated nologin;
 create schema auth;
-create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb, created_at timestamptz default now(), last_sign_in_at timestamptz, email_confirmed_at timestamptz);
+create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb, created_at timestamptz default now(), last_sign_in_at timestamptz, email_confirmed_at timestamptz,
+  instance_id uuid, aud text, role text, encrypted_password text, raw_app_meta_data jsonb, updated_at timestamptz,
+  confirmation_token text, recovery_token text, email_change_token_new text, email_change text,
+  email_change_token_current text, phone_change text, phone_change_token text, reauthentication_token text);
+create table auth.identities (id uuid primary key default gen_random_uuid(), provider_id text not null, user_id uuid not null references auth.users(id),
+  identity_data jsonb not null, provider text not null, last_sign_in_at timestamptz, created_at timestamptz, updated_at timestamptz);
+-- stand-ins for pgcrypto (Supabase keeps it in schema "extensions")
+create schema extensions;
+create function extensions.gen_salt(text) returns text language sql as $$ select '$2a$06$stubsalt' $$;
+create function extensions.crypt(pw text, salt text) returns text language sql as $$ select salt || md5(pw) $$;
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 grant usage on schema auth to anon, authenticated;
 grant execute on function auth.uid() to anon, authenticated;
@@ -127,4 +136,34 @@ r = await as(A, `insert into offers (farmer_id, kind, waste_code, grade, quantit
 r = await as(A, `select link_profile('${F}', 'F001', null)`); check('admin links farmer login to farmer record', !r.err, r)
 r = await as(F, 'select count(*)::int c from offers'); check('linked farmer sees team-entered offer too', r.rows?.[0].c===4, r)
 r = await as(Q, 'select * from my_matches()'); check('pending user sees no matches', r.rows?.length===0, r)
+
+// ---- 0006: farmer logins (phone + PIN) ----
+await db.exec(`insert into farmers (farmer_id, name, phone, language, consent_data, consent_photos, consent_date) values
+  ('FMR-001','Ravi','+91 98450 12345','Kannada','Yes','No','2026-11-09'),
+  ('FMR-002','No consent','9845000000',null,'No','No','2026-11-09'),
+  ('FMR-003','Bad phone','12345',null,'Yes','No','2026-11-09')`)
+r = await as(null, `select farmer_login_email('9845012345')`); check('visitor cannot call farmer_login_email', !!r.err, r)
+r = await as(A, `select farmer_login_email('+91 98450-12345') e, farmer_login_email('09845012345') e2`); check('phone becomes internal login address', r.rows?.[0].e==='p919845012345@farmer.agriloop.invalid' && r.rows[0].e2===r.rows[0].e, r)
+r = await as(P, `select admin_create_farmer_login('FMR-001','482917')`); check('non-admin cannot create farmer login', !!r.err, r)
+r = await as(null, `select admin_create_farmer_login('FMR-001','482917')`); check('visitor cannot create farmer login', !!r.err, r)
+r = await as(A, `select admin_create_farmer_login('FMR-001','12345')`); check('PIN must be 6 digits', !!r.err && /6 digits/.test(r.err), r)
+r = await as(A, `select admin_create_farmer_login('FMR-001','111111')`); check('easy PIN refused', !!r.err && /easy/.test(r.err), r)
+r = await as(A, `select admin_create_farmer_login('FMR-002','482917')`); check('no login without data consent', !!r.err && /agreed/.test(r.err), r)
+r = await as(A, `select admin_create_farmer_login('FMR-003','482917')`); check('bad phone number refused', !!r.err && /10-digit/.test(r.err), r)
+r = await as(A, `select admin_create_farmer_login('FMR-001','482917') uid`); check('admin creates farmer login', !r.err, r)
+const FL = r.rows?.[0]?.uid
+r = await db.query(`select u.email, u.encrypted_password, u.email_confirmed_at is not null c, u.confirmation_token, p.role, p.status, p.farmer_id, p.display_name, p.language,
+  (select count(*)::int from auth.identities i where i.user_id = u.id) ids from auth.users u join profiles p on p.user_id = u.id where u.id = '${FL}'`)
+const L = r.rows[0]
+check('farmer login is approved, linked and confirmed', L && L.role==='farmer' && L.status==='approved' && L.farmer_id==='FMR-001' && L.c && L.ids===1 && L.display_name==='Ravi' && L.language==='kn' && L.confirmation_token==='', L)
+check('PIN is stored only as a hash', L && !L.encrypted_password.includes('482917'), L)
+r = await as(A, `select admin_create_farmer_login('FMR-001','582917')`); check('second login for same farmer refused', !!r.err, r)
+r = await as(A, `insert into offers (farmer_id, kind, waste_code, quantity, unit, district) values ('FMR-001','raw','ARECA.SHEATH.LOOSE.DRY',1,'tonnes','Tumakuru')`); check('team enters offer for the farmer', !r.err, r)
+r = await as(FL, 'select count(*)::int c from offers'); check('farmer login sees the team-entered offer', r.rows?.[0].c===1, r)
+r = await as(FL, `select my_role() r`); check('farmer login has role farmer', r.rows?.[0].r==='farmer', r)
+r = await as(FL, `select admin_set_farmer_pin('FMR-001','739154')`); check('farmer cannot reset PINs', !!r.err, r)
+const before = L?.encrypted_password
+r = await as(A, `select admin_set_farmer_pin('FMR-001','739154')`); check('admin resets PIN', !r.err, r)
+r = await db.query(`select encrypted_password from auth.users where id = '${FL}'`); check('PIN hash changed', r.rows[0].encrypted_password !== before, r.rows)
+r = await as(A, `select admin_set_farmer_pin('FMR-002','739154')`); check('cannot reset PIN for farmer without login', !!r.err, r)
 console.log(`\n${pass} passed, ${fail} failed`)
