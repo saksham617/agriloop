@@ -1,6 +1,6 @@
 # Phase B plan: accounts and role views
 
-Status (9 Nov 2026): **B1–B5 done.** B1 security (0002), B2 login/sign-up (0003), B3 admin dashboard (0004), B4 offers/requests/matches database (0005), B5 factory and company dashboards on /account (no new migration). Public sign-up is still switched off.
+Status (9 Nov 2026): **B1–B6 done.** B1 security (0002), B2 login/sign-up (0003), B3 admin dashboard (0004), B4 offers/requests/matches database (0005), B5 factory and company dashboards on /account (no new migration), B6 admin matching screen on /admin (no new migration). Public sign-up is still switched off.
 
 ## 0. Problem found while planning (fix first)
 
