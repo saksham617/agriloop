@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Section } from '../components/Bits'
 import { supabase } from '../lib/supabase'
 import { authErrorKey, useAuth, type Role } from '../lib/auth'
+import { RoleDashboard } from './Dashboard'
 
 // ---------- small form pieces ----------
 const input = 'w-full rounded-xl border border-leaf-600/30 bg-white px-4 py-3 text-base focus:border-leaf-600 focus:outline-none'
@@ -272,6 +273,9 @@ export function Account() {
           </button>
         </div>
       </div>
+      {status === 'approved' && profile && (profile.role === 'processor' || profile.role === 'enterprise') && (
+        <RoleDashboard profile={profile} />
+      )}
     </Section>
   )
 }
