@@ -3,6 +3,7 @@ import { Navigate } from 'react-router-dom'
 import { Section } from '../components/Bits'
 import { supabase } from '../lib/supabase'
 import { useAuth, type Role, type Status } from '../lib/auth'
+import Matching from './AdminMatching'
 
 // Admin dashboard (Phase B step 3). English only: it is used by the AgriLoop team, not the public.
 // Every action goes through the database's own checks (migrations 0002 and 0004),
@@ -53,23 +54,23 @@ const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('en-
 
 export default function Admin() {
   const { session, profile, loading } = useAuth()
-  const [tab, setTab] = useState<'users' | 'news'>('users')
+  const [tab, setTab] = useState<'users' | 'matching' | 'news'>('users')
 
   if (loading) return <Section title="Admin"><p>Loading…</p></Section>
   if (!session) return <Navigate to="/login" replace />
   if (profile?.role !== 'admin' || profile.status !== 'approved') return <Navigate to="/account" replace />
 
   return (
-    <Section title="Admin dashboard" intro="Approve new accounts and add news. Only admins can see this page.">
+    <Section title="Admin dashboard" intro="Approve new accounts, match buyers with sellers, and add news. Only admins can see this page.">
       <div className="mb-6 flex gap-2" role="tablist">
-        {(['users', 'news'] as const).map((k) => (
+        {(['users', 'matching', 'news'] as const).map((k) => (
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
             className={`rounded-lg px-4 py-2 text-sm font-semibold ${tab === k ? 'bg-leaf-600 text-white' : 'bg-white text-leaf-800 border border-leaf-600/30 hover:bg-leaf-50'}`}>
-            {k === 'users' ? 'Accounts' : 'News'}
+            {{ users: 'Accounts', matching: 'Matching', news: 'News' }[k]}
           </button>
         ))}
       </div>
-      {tab === 'users' ? <Users me={session.user.id} /> : <News />}
+      {tab === 'users' ? <Users me={session.user.id} /> : tab === 'matching' ? <Matching /> : <News />}
     </Section>
   )
 }
