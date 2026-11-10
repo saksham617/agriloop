@@ -28,7 +28,10 @@ export default function Home() {
               {t('hero.ctaBuyer')}
             </Link>
           </div>
-          <p className="mt-6 inline-block rounded-lg bg-white/70 px-3 py-2 text-sm text-leaf-900">🌱 {t('hero.pilot')}</p>
+          <div className="mt-6 flex flex-col items-start gap-2">
+            <p className="inline-block rounded-lg bg-white/70 px-3 py-2 text-sm text-leaf-900">🌱 {t('hero.pilot')}</p>
+            <p className="inline-block rounded-lg bg-white/50 px-3 py-2 text-sm text-leaf-900/85">🌾 {t('hero.next')}</p>
+          </div>
         </div>
       </section>
 

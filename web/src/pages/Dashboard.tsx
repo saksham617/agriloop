@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Profile } from '../lib/auth'
+import { DISTRICT_LIST_ID, DistrictOptions, groupByCrop } from '../components/Places'
 import {
   GRADES, MATCH_STEPS, UNITS, addOffer, addRequest, myMatches, myOffers, myRequests, wasteCodes,
   withdrawOffer, withdrawRequest,
@@ -218,7 +219,11 @@ function ListingForm({ mode, profile, onCancel, onSaved }: {
           <Field label={t('market.wasteType')}>
             <select className={input} value={f.waste_code} onChange={set('waste_code')} required>
               <option value="">{t('market.chooseWaste')}</option>
-              {codes.map((c) => <option key={c.code} value={c.code}>{wasteLabel(c.code)}</option>)}
+              {groupByCrop(codes.map((c) => c.code)).map(([crop, list]) => (
+                <optgroup key={crop} label={t(`market.crops.${crop}`, { defaultValue: crop })}>
+                  {list.map((c) => <option key={c} value={c}>{wasteLabel(c)}</option>)}
+                </optgroup>
+              ))}
             </select>
           </Field>
           <Field label={t('market.grade')}>
@@ -254,7 +259,8 @@ function ListingForm({ mode, profile, onCancel, onSaved }: {
         <input className={input} type="date" value={f.date} onChange={set('date')} />
       </Field>
       <Field label={t('market.district')}>
-        <input className={input} value={f.district} onChange={set('district')} required maxLength={60} />
+        <input className={input} list={DISTRICT_LIST_ID} value={f.district} onChange={set('district')} required maxLength={60} />
+        <DistrictOptions />
       </Field>
       <Field label={t('market.taluk')}>
         <input className={input} value={f.taluk} onChange={set('taluk')} maxLength={60} />

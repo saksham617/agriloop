@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { supabase } from '../lib/supabase'
 import { MARKET_TEXT } from '../i18n-market'
+import { DISTRICT_LIST_ID, DistrictOptions, groupByCrop } from '../components/Places'
 import {
   GRADES, MATCH_STEPS, UNITS, wasteCodes,
   type BuyRequest, type Grade, type Kind, type ListingStatus, type MatchStatus, type Offer, type Unit,
@@ -487,7 +488,11 @@ function AddForOthers({ farmers, orgs, onSaved, onError }: {
           <Field label="Waste type" wide>
             <select className={input} value={f.waste_code} onChange={set('waste_code')}>
               <option value="">Choose…</option>
-              {codes.map((c) => <option key={c} value={c}>{wasteName(c)}</option>)}
+              {groupByCrop(codes).map(([crop, list]) => (
+                <optgroup key={crop} label={T.crops[crop as keyof typeof T.crops] ?? crop}>
+                  {list.map((c) => <option key={c} value={c}>{wasteName(c)}</option>)}
+                </optgroup>
+              ))}
             </select>
           </Field>
           <Field label="Grade">
@@ -510,7 +515,7 @@ function AddForOthers({ farmers, orgs, onSaved, onError }: {
         </Field>
       )}
       <Field label={f.what === 'offer' ? 'Ready from' : 'Needed by'}><input className={input} type="date" value={f.date} onChange={set('date')} /></Field>
-      <Field label="District"><input className={input} value={f.district} onChange={set('district')} required /></Field>
+      <Field label="District"><input className={input} list={DISTRICT_LIST_ID} value={f.district} onChange={set('district')} required /><DistrictOptions /></Field>
       <Field label="Taluk"><input className={input} value={f.taluk} onChange={set('taluk')} /></Field>
       {f.what === 'offer' && <Field label="Village"><input className={input} value={f.village} onChange={set('village')} maxLength={80} /></Field>}
       <Field label={f.what === 'offer' ? 'Asking price, ₹ per unit' : 'Highest price, ₹ per unit'}><input className={input} type="number" min="0" step="any" value={f.price} onChange={set('price')} /></Field>

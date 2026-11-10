@@ -16,6 +16,7 @@ const en = {
     ctaFarmer: 'I am a farmer',
     ctaBuyer: 'I want to buy',
     pilot: 'Now piloting: areca (supari) leaf sheaths from Gubbi taluk, Tumakuru.',
+    next: 'Next region: paddy straw and sugarcane leaves around Panipat, Haryana. Talking to farmers and baler owners now.',
   },
   chain: {
     title: 'How it works',
@@ -32,7 +33,7 @@ const en = {
   },
   promise: {
     title: 'Our promises',
-    p1: 'Farmers are paid by UPI within 2 hours of pickup.',
+    p1: 'Farmers see the agreed price before pickup, and every payment is recorded.',
     p2: 'Every batch is traced from farm to product.',
     p3: 'We earn by being efficient – full trucks, less spoilage – not by paying farmers less.',
   },
@@ -114,6 +115,7 @@ const kn: Dict = {
     ctaFarmer: 'ನಾನು ರೈತ',
     ctaBuyer: 'ನಾನು ಖರೀದಿಸಬೇಕು',
     pilot: 'ಈಗಿನ ಪ್ರಯೋಗ: ಗುಬ್ಬಿ ತಾಲ್ಲೂಕು, ತುಮಕೂರಿನ ಅಡಿಕೆ ಹಾಳೆ.',
+    next: 'ಮುಂದಿನ ಪ್ರದೇಶ: ಹರಿಯಾಣದ ಪಾಣಿಪತ್ ಸುತ್ತಮುತ್ತಲಿನ ಭತ್ತದ ಹುಲ್ಲು ಮತ್ತು ಕಬ್ಬಿನ ಸೋಗೆ. ಈಗ ರೈತರು ಮತ್ತು ಬೇಲರ್ ಮಾಲೀಕರೊಂದಿಗೆ ಮಾತುಕತೆ.',
   },
   chain: {
     title: 'ಇದು ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ',
@@ -130,7 +132,7 @@ const kn: Dict = {
   },
   promise: {
     title: 'ನಮ್ಮ ಭರವಸೆಗಳು',
-    p1: 'ಸಂಗ್ರಹಿಸಿದ 2 ಗಂಟೆಗಳಲ್ಲಿ ರೈತರಿಗೆ ಯುಪಿಐ ಮೂಲಕ ಹಣ.',
+    p1: 'ಸಂಗ್ರಹಕ್ಕೆ ಮೊದಲೇ ರೈತರಿಗೆ ಒಪ್ಪಿದ ಬೆಲೆ ತಿಳಿಯುತ್ತದೆ, ಪ್ರತಿ ಪಾವತಿಯೂ ದಾಖಲಾಗುತ್ತದೆ.',
     p2: 'ಪ್ರತಿ ಬ್ಯಾಚ್ ಹೊಲದಿಂದ ಉತ್ಪನ್ನದವರೆಗೆ ದಾಖಲಾಗುತ್ತದೆ.',
     p3: 'ರೈತರಿಗೆ ಕಡಿಮೆ ಕೊಟ್ಟು ಅಲ್ಲ – ಪೂರ್ಣ ಲಾರಿ, ಕಡಿಮೆ ಹಾಳು – ದಕ್ಷತೆಯಿಂದ ಲಾಭ.',
   },
@@ -209,6 +211,7 @@ const hi: Dict = {
     ctaFarmer: 'मैं किसान हूँ',
     ctaBuyer: 'मुझे खरीदना है',
     pilot: 'अभी का पायलट: गुब्बी तालुक, तुमकुरु की सुपारी के पेड़ की गिरी हुई पत्ती की परत (लीफ़ शीथ)।',
+    next: 'अगला क्षेत्र: पानीपत, हरियाणा के आसपास धान की पराली और गन्ने की सूखी पत्तियाँ। अभी किसानों और बेलर मालिकों से बातचीत चल रही है।',
   },
   chain: {
     title: 'यह कैसे काम करता है',
@@ -225,7 +228,7 @@ const hi: Dict = {
   },
   promise: {
     title: 'हमारे वादे',
-    p1: 'उठान के 2 घंटे के भीतर किसान को UPI से भुगतान।',
+    p1: 'उठान से पहले किसान को तय दाम पता होता है, और हर भुगतान का रिकॉर्ड रहता है।',
     p2: 'हर बैच का खेत से उत्पाद तक रिकॉर्ड।',
     p3: 'हम किसानों को कम देकर नहीं, कुशलता से कमाते हैं – भरे ट्रक, कम खराबी।',
   },
