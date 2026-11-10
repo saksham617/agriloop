@@ -2,7 +2,10 @@ import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Section } from '../components/Bits'
-import { DISTRICT_LIST_ID, DistrictOptions } from '../components/Places'
+import { DistrictOptions } from '../components/Places'
+import { DISTRICT_LIST_ID } from '../lib/places'
+import { HelpUsCard, QuestionFields } from '../components/Questions'
+import { cleanAnswers, QUESTIONS, type Answers } from '../lib/questions'
 import { supabase } from '../lib/supabase'
 import { authErrorKey, useAuth, type Role } from '../lib/auth'
 import { RoleDashboard } from './Dashboard'
@@ -150,6 +153,7 @@ export function Signup() {
   )
   const [f, setF] = useState({ name: '', org: '', email: '', password: '', phone: '', district: '', taluk: '' })
   const [consent, setConsent] = useState(false)
+  const [answers, setAnswers] = useState<Answers>({})
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [sentTo, setSentTo] = useState('')
@@ -177,6 +181,7 @@ export function Signup() {
           taluk: f.taluk.trim() || null,
           language: i18n.language,
           consent_data: true,
+          answers: cleanAnswers(answers),
         },
       },
     })
@@ -247,6 +252,11 @@ export function Signup() {
                 <Field label={t('auth.taluk')}>
                   <input className={input} maxLength={60} value={f.taluk} onChange={set('taluk')} />
                 </Field>
+              </div>
+              <div className="rounded-xl border border-leaf-600/15 bg-leaf-50/60 p-4">
+                <p className="font-semibold text-leaf-900">{t('q.title')}</p>
+                <p className="mb-3 text-sm text-leaf-900/70">{t('q.intro')}</p>
+                <QuestionFields questions={QUESTIONS[role]} value={answers} onChange={setAnswers} />
               </div>
               <label className="flex items-start gap-3 text-sm text-leaf-900/85">
                 <input type="checkbox" className="mt-1 h-4 w-4" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
@@ -322,6 +332,7 @@ export function Account() {
           </button>
         </div>
       </div>
+      {status !== 'blocked' && profile && <HelpUsCard profile={profile} />}
       {status === 'approved' && profile && (profile.role === 'processor' || profile.role === 'enterprise' || profile.role === 'farmer') && (
         <RoleDashboard profile={profile} />
       )}
