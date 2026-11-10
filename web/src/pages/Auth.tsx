@@ -2,6 +2,7 @@ import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Section } from '../components/Bits'
+import { DISTRICT_LIST_ID, DistrictOptions } from '../components/Places'
 import { supabase } from '../lib/supabase'
 import { authErrorKey, useAuth, type Role } from '../lib/auth'
 import { RoleDashboard } from './Dashboard'
@@ -240,7 +241,8 @@ export function Signup() {
               </Field>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label={t('auth.district')}>
-                  <input className={input} required maxLength={60} value={f.district} onChange={set('district')} />
+                  <input className={input} list={DISTRICT_LIST_ID} required maxLength={60} value={f.district} onChange={set('district')} />
+                  <DistrictOptions />
                 </Field>
                 <Field label={t('auth.taluk')}>
                   <input className={input} maxLength={60} value={f.taluk} onChange={set('taluk')} />
