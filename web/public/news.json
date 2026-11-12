@@ -1,6 +1,47 @@
 {
- "updatedAt": "2026-11-11T07:31:30.639Z",
+ "updatedAt": "2026-11-12T07:59:06.960Z",
  "articles": [
+  {
+   "title": "GAIL proposes ₹123-crore waste-to-biogas plant at KCDC site in Bengaluru",
+   "link": "https://www.thehindu.com/news/cities/bangalore/gail-proposes-123-crore-waste-to-biogas-plant-at-kcdc-site-in-bengaluru/article71690616.ece",
+   "source": "The Hindu – Karnataka",
+   "date": "2026-11-12T05:21:18.000Z",
+   "topics": [
+    "Bioenergy",
+    "Compost & soil"
+   ],
+   "local": true
+  },
+  {
+   "title": "Stubble Burning: BKS seeks MSP for crop residue, withdrawal of fines against farmers",
+   "link": "https://economictimes.indiatimes.com/news/economy/agriculture/stubble-burning-bks-seeks-msp-for-crop-residue-withdrawal-of-fines-against-farmers/articleshow/135755913.cms",
+   "source": "Economic Times – Agriculture",
+   "date": "2026-11-12T05:18:54.000Z",
+   "topics": [
+    "Crop residue"
+   ],
+   "local": false
+  },
+  {
+   "title": "Amul, Mother Dairy to raise milk prices by ₹2-6 per litre from November 12",
+   "link": "https://www.thehindubusinessline.com/economy/agri-business/amul-mother-dairy-to-raise-milk-prices-by-2-6-per-litre-from-november-12/article71689137.ece",
+   "source": "BusinessLine – Agri-business",
+   "date": "2026-11-11T10:10:15.000Z",
+   "topics": [
+    "Fodder"
+   ],
+   "local": false
+  },
+  {
+   "title": "Greenjoules raises ₹150 crore in Series B funding, secures ₹100 crore TDB loan",
+   "link": "https://economictimes.indiatimes.com/industry/renewables/greenjoules-raises-150-crore-in-series-b-funding-secures-100-crore-tdb-loan/articleshow/135730417.cms",
+   "source": "Economic Times – Renewables",
+   "date": "2026-11-11T08:19:17.000Z",
+   "topics": [
+    "Crop residue"
+   ],
+   "local": false
+  },
   {
    "title": "Communities experiment with new ways to protect old caves",
    "link": "https://india.mongabay.com/2026/11/communities-experiment-with-new-ways-to-protect-old-caves/",
