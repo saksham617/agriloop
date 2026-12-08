@@ -1,6 +1,16 @@
 {
- "updatedAt": "2026-12-07T09:30:10.229Z",
+ "updatedAt": "2026-12-08T11:40:29.350Z",
  "articles": [
+  {
+   "title": "Who gets the cream? Milk prices rise, but farmers earn less as India’s dairy dilemma deepens",
+   "link": "https://economictimes.indiatimes.com/news/economy/agriculture/who-gets-the-cream-milk-prices-rise-but-farmers-earn-less-as-indias-dairy-dilemma-deepens/articleshow/136550293.cms",
+   "source": "Economic Times – Agriculture",
+   "date": "2026-12-08T06:36:47.000Z",
+   "topics": [
+    "Fodder"
+   ],
+   "local": false
+  },
   {
    "title": "Milma cuts 500 ml milk pack by 50 ml, price unchanged, to help dairy farmers",
    "link": "https://www.thehindubusinessline.com/economy/agri-business/milma-cuts-500-ml-milk-pack-by-50-ml-price-unchanged-to-help-dairy-farmers/article71783516.ece",
@@ -331,16 +341,6 @@
    "date": "2026-11-02T08:17:08.000Z",
    "topics": [
     "Coconut"
-   ],
-   "local": false
-  },
-  {
-   "title": "Petronet LNG, Gruner Renewable float JV to develop CBG plants with Rs 1,200 cr investment",
-   "link": "https://economictimes.indiatimes.com/industry/renewables/petronet-lng-gruner-renewable-float-jv-to-develop-cbg-plants-with-rs-1200-cr-investment/articleshow/135142099.cms",
-   "source": "Economic Times – Renewables",
-   "date": "2026-10-23T09:56:12.000Z",
-   "topics": [
-    "Bioenergy"
    ],
    "local": false
   }
