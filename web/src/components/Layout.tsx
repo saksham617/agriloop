@@ -39,6 +39,7 @@ export default function Layout() {
             <NavLink to="/" end className={linkClass}>{t('nav.home')}</NavLink>
             <NavLink to="/guide" className={linkClass}>{t('nav.knowledge')}</NavLink>
             <NavLink to="/news" className={linkClass}>{t('nav.news')}</NavLink>
+            <NavLink to="/business" className={linkClass}>{t('nav.business')}</NavLink>
             <NavLink to="/about" className={linkClass}>{t('nav.about')}</NavLink>
           </nav>
           <LanguagePicker />

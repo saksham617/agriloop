@@ -14,3 +14,18 @@ Designed to scale to the rest of Karnataka, then North India.
 **Live database (Wave 0):** the Google Sheet *Field Data – Agri-Waste Pilot (Database)*. The link is in `research/README.md`.
 
 **Current plan:** `research/13_month_plan/week_plan_23oct_1nov.md`
+
+## Run the website on any computer
+
+Needs Git and Node.js 20 or newer (https://nodejs.org).
+
+```bash
+git clone https://github.com/saksham617/agriloop.git
+cd agriloop/web
+git switch web/business-model-page   # skip this once the branch is merged
+cp .env.example .env
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. The data lives in the online Supabase project, so every computer sees the same accounts and listings. The **Business model** page is at http://localhost:5173/business.

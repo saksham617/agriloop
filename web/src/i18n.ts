@@ -8,7 +8,7 @@ import { MARKET_TEXT } from './i18n-market'
 // To add a language: copy the `en` block, translate the values, add it to `resources` and LANGUAGES.
 
 const en = {
-  nav: { home: 'Home', knowledge: 'Farm waste guide', news: 'News', about: 'About', login: 'Log in / Register' },
+  nav: { home: 'Home', knowledge: 'Farm waste guide', news: 'News', about: 'About', business: 'Business model', login: 'Log in / Register' },
   hero: {
     title: 'Farm waste is not waste.',
     subtitle:
@@ -107,7 +107,7 @@ const en = {
 type Dict = typeof en
 
 const kn: Dict = {
-  nav: { home: 'ಮುಖಪುಟ', knowledge: 'ಕೃಷಿ ತ್ಯಾಜ್ಯ ಮಾರ್ಗದರ್ಶಿ', news: 'ಸುದ್ದಿ', about: 'ನಮ್ಮ ಬಗ್ಗೆ', login: 'ಲಾಗಿನ್ / ನೋಂದಣಿ' },
+  nav: { home: 'ಮುಖಪುಟ', knowledge: 'ಕೃಷಿ ತ್ಯಾಜ್ಯ ಮಾರ್ಗದರ್ಶಿ', news: 'ಸುದ್ದಿ', about: 'ನಮ್ಮ ಬಗ್ಗೆ', business: 'ವ್ಯವಹಾರ ಮಾದರಿ', login: 'ಲಾಗಿನ್ / ನೋಂದಣಿ' },
   hero: {
     title: 'ಕೃಷಿ ತ್ಯಾಜ್ಯ ವ್ಯರ್ಥವಲ್ಲ.',
     subtitle:
@@ -203,7 +203,7 @@ const kn: Dict = {
 }
 
 const hi: Dict = {
-  nav: { home: 'होम', knowledge: 'कृषि अपशिष्ट गाइड', news: 'समाचार', about: 'हमारे बारे में', login: 'लॉगिन / रजिस्टर' },
+  nav: { home: 'होम', knowledge: 'कृषि अपशिष्ट गाइड', news: 'समाचार', about: 'हमारे बारे में', business: 'बिज़नेस मॉडल', login: 'लॉगिन / रजिस्टर' },
   hero: {
     title: 'खेती का कचरा, कचरा नहीं है।',
     subtitle:
