@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Profile } from '../lib/auth'
-import { DISTRICT_LIST_ID, DistrictOptions, groupByCrop } from '../components/Places'
+import { DistrictOptions } from '../components/Places'
+import { DISTRICT_LIST_ID, groupByCrop } from '../lib/places'
 import {
   GRADES, MATCH_STEPS, UNITS, addOffer, addRequest, myMatches, myOffers, myRequests, wasteCodes,
   withdrawOffer, withdrawRequest,

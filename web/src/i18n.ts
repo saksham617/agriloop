@@ -2,6 +2,7 @@ import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { AUTH_TEXT } from './i18n-auth'
 import { MARKET_TEXT } from './i18n-market'
+import { QUESTION_TEXT } from './lib/questions'
 
 // UI text in English, Kannada and Hindi.
 // Kannada and Hindi are first drafts: a native speaker must check them before launch.
@@ -306,9 +307,9 @@ export const LANGUAGES = [
 
 i18n.use(initReactI18next).init({
   resources: {
-    en: { translation: { ...en, auth: AUTH_TEXT.en, market: MARKET_TEXT.en } },
-    kn: { translation: { ...kn, auth: AUTH_TEXT.kn, market: MARKET_TEXT.kn } },
-    hi: { translation: { ...hi, auth: AUTH_TEXT.hi, market: MARKET_TEXT.hi } },
+    en: { translation: { ...en, auth: AUTH_TEXT.en, market: MARKET_TEXT.en, q: QUESTION_TEXT.en } },
+    kn: { translation: { ...kn, auth: AUTH_TEXT.kn, market: MARKET_TEXT.kn, q: QUESTION_TEXT.kn } },
+    hi: { translation: { ...hi, auth: AUTH_TEXT.hi, market: MARKET_TEXT.hi, q: QUESTION_TEXT.hi } },
   },
   lng: localStorage.getItem('lang') ?? 'en',
   fallbackLng: 'en',

@@ -166,4 +166,22 @@ const before = L?.encrypted_password
 r = await as(A, `select admin_set_farmer_pin('FMR-001','739154')`); check('admin resets PIN', !r.err, r)
 r = await db.query(`select encrypted_password from auth.users where id = '${FL}'`); check('PIN hash changed', r.rows[0].encrypted_password !== before, r.rows)
 r = await as(A, `select admin_set_farmer_pin('FMR-002','739154')`); check('cannot reset PIN for farmer without login', !!r.err, r)
+
+// ---- 0007: short questions ----
+const S1='00000000-0000-0000-0000-0000000000d1', S2='00000000-0000-0000-0000-0000000000d2'
+await db.exec(`insert into auth.users (id, email, raw_user_meta_data) values
+  ('${S1}','s1@x.in','{"requested_role":"farmer","answers":{"crops":["PADDY","WHEAT"],"land":"2to5","waste_now":["burn"],"contact":"whatsapp"}}'),
+  ('${S2}','s2@x.in','{"requested_role":"processor","answers":{"crops":["PADDY"],"secret":"my bank PIN"}}')`)
+r = await db.query(`select user_id, answers from profiles where user_id in ('${S1}','${S2}') order by user_id`)
+check('sign-up answers are saved', r.rows[0]?.answers?.land==='2to5' && r.rows[0].answers.crops.length===2, r.rows)
+check('sign-up with an unknown question saves no answers (sign-up still works)', r.rows[1] && r.rows[1].answers===null, r.rows)
+r = await as(S2, `update profiles set answers='{"buy_crops":["PADDY","SUGARCANE"],"monthly":"10to50","problem":["transport"]}' where user_id='${S2}'`); check('user answers later', !r.err && r.n===1, r)
+r = await as(S2, `update profiles set answers='{}' where user_id='${S2}'`); check('user can skip ({} saved)', !r.err && r.n===1, r)
+r = await as(S2, `update profiles set answers='{"land":"a lot"}' where user_id='${S2}'`); check('unknown choice refused', !!r.err, r)
+r = await as(S2, `update profiles set answers='{"crops":"PADDY"}' where user_id='${S2}'`); check('multi-choice must be a list', !!r.err, r)
+r = await as(S2, `update profiles set answers='{"notes":"free text"}' where user_id='${S2}'`); check('unknown question refused', !!r.err, r)
+r = await as(S2, `update profiles set answers='{"crops":["PADDY"]}' where user_id='${S1}'`); check("user cannot change someone else's answers", r.n===0 || !!r.err, r)
+r = await as(A, `update farmers set answers='{"crops":["ARECA"],"land":"lt2","waste_now":["leave","own_use"],"contact":"village"}' where farmer_id='FMR-001'`); check('team saves answers for a farmer', !r.err && r.n===1, r)
+r = await as(A, `update farmers set answers='{"land":"huge"}' where farmer_id='FMR-001'`); check('farmer answers are checked too', !!r.err, r)
+r = await as(S1, `update farmers set answers='{}' where farmer_id='FMR-001'`); check('non-team cannot edit farmer answers', r.n===0 || !!r.err, r)
 console.log(`\n${pass} passed, ${fail} failed`)

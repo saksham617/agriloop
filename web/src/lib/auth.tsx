@@ -18,6 +18,9 @@ export type Profile = {
   language: string
   district: string | null
   taluk: string | null
+  farmer_id: string | null
+  /** short answers (migration 0007): null = never asked, {} = skipped */
+  answers: Record<string, string | string[]> | null
 }
 
 type AuthState = {
