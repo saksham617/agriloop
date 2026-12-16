@@ -3,8 +3,8 @@ import { supabase } from '../lib/supabase'
 import { MARKET_TEXT } from '../i18n-market'
 import { DISTRICT_LIST_ID, DistrictOptions, groupByCrop } from '../components/Places'
 import {
-  GRADES, MATCH_STEPS, UNITS, wasteCodes,
-  type BuyRequest, type Grade, type Kind, type ListingStatus, type MatchStatus, type Offer, type Unit,
+  GRADES, MATCH_STEPS, UNITS, suggestSellers, wasteCodes,
+  type BuyRequest, type Suggestion, type Grade, type Kind, type ListingStatus, type MatchStatus, type Offer, type Unit,
 } from '../lib/market'
 
 // Admin matching screen (Phase B step 6). English only: used by the AgriLoop team.
@@ -45,8 +45,8 @@ function wasteName(code: string | null) {
   const pick = (m: Record<string, string>, k?: string) => (k ? m[k] ?? k.toLowerCase() : '')
   return `${pick(T.crops, crop)} ${pick(T.wastes, waste)} (${[pick(T.forms, form), pick(T.conditions, condition)].filter(Boolean).join(', ')})`
 }
-const itemName = (r: { kind: Kind; waste_code: string | null; product: string | null; grade: Grade | null }) =>
-  `${r.kind === 'raw' ? wasteName(r.waste_code) : r.product}${r.grade ? ` · grade ${r.grade}` : ''}`
+const itemName = (r: { kind: Kind; waste_code: string | null; product: string | null; grade: Grade | null; item_name?: string | null }) =>
+  `${r.kind === 'raw' ? (r.waste_code ? wasteName(r.waste_code) : r.item_name ?? '') : r.product}${r.grade ? ` · grade ${r.grade}` : ''}`
 const place = (r: { taluk: string | null; district: string }) => [r.taluk, r.district].filter(Boolean).join(', ')
 
 function Field({ label, children, wide }: { label: string; children: ReactNode; wide?: boolean }) {
@@ -71,17 +71,21 @@ export default function Matching() {
   const [reqId, setReqId] = useState<number | null>(null)
   const [offId, setOffId] = useState<number | null>(null)
   const [adding, setAdding] = useState(false)
+  const [scores, setScores] = useState<Record<number, Suggestion>>({})
+  const [interest, setInterest] = useState<{ id: number; offer_id: number; request_id: number; side: string; action: string; score: number | null; created_at: string }[]>([])
 
   const load = useCallback(async () => {
-    const [o, r, m, u, f, g] = await Promise.all([
+    const [o, r, m, u, f, g, i] = await Promise.all([
       supabase.from('offers').select('*').order('created_at', { ascending: false }),
       supabase.from('requests').select('*').order('created_at', { ascending: false }),
       supabase.from('matches').select('*').order('created_at', { ascending: false }),
       supabase.rpc('admin_list_users'),
       supabase.from('farmers').select('farmer_id, name, phone').order('name'),
       supabase.from('organisations').select('org_id, name, district').order('name'),
+      supabase.from('match_interest').select('*').eq('action', 'interested').order('created_at', { ascending: false }),
     ])
     const firstError = [o, r, m, u, f, g].find((x) => x.error)?.error
+    setInterest((i.data ?? []) as typeof interest)
     if (firstError) setError(firstError.message)
     setOffers((o.data ?? []) as Offer[])
     setRequests((r.data ?? []) as BuyRequest[])
@@ -95,6 +99,16 @@ export default function Matching() {
     setOrgs((g.data ?? []) as typeof orgs)
   }, [])
   useEffect(() => { load() }, [load])
+
+  // When a request is picked, rank every open offer for it with the database's match score.
+  useEffect(() => {
+    if (reqId == null) { setScores({}); return }
+    suggestSellers(reqId, 50).then(({ data }) => {
+      const map: Record<number, Suggestion> = {}
+      for (const x of data ?? []) map[x.listing_id] = x
+      setScores(map)
+    })
+  }, [reqId, offers])
 
   /** Who owns an offer or request: a login, a farmer entered by hand, or an organisation. */
   const who = useCallback((r: { owner_id: string | null; org_id: string | null; farmer_id?: string | null }): Who => {
@@ -128,7 +142,7 @@ export default function Matching() {
   const visOff = offers
     .filter((o) => showAll || o.status === 'open')
     .filter((o) => !req || o.kind === req.kind)
-    .sort((a, b) => Number(!!req && b.waste_code === req.waste_code && !!b.waste_code) - Number(!!req && a.waste_code === req.waste_code && !!a.waste_code))
+    .sort((a, b) => (scores[b.id]?.score ?? -1) - (scores[a.id]?.score ?? -1))
 
   const setListing = (table: 'offers' | 'requests', id: number, status: ListingStatus) =>
     run(() => supabase.from(table).update({ status }).eq('id', id))
@@ -149,6 +163,19 @@ export default function Matching() {
         </label>
         <button className={btnLine} onClick={() => setAdding(!adding)}>{adding ? 'Close the form' : 'Add an offer or request for someone'}</button>
       </div>
+      {interest.length > 0 && (
+        <div className="rounded-xl border border-amber-300 bg-amber-50 p-4">
+          <h3 className="font-semibold text-leaf-900">Users said "Interested" ({interest.length})</h3>
+          <ul className="mt-2 space-y-1 text-sm">
+            {interest.map((x) => (
+              <li key={x.id} className="flex flex-wrap items-center gap-2">
+                <span>{x.side === 'buyer' ? 'Buyer' : 'Seller'} on request #{x.request_id} ↔ offer #{x.offer_id} · score {x.score ?? '–'} · {fmt(x.created_at)}</span>
+                <button className={btnLine} onClick={() => { setReqId(x.request_id); setOffId(x.offer_id) }}>Open this pair</button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {adding && (
         <AddForOthers farmers={farmers} orgs={orgs}
           onSaved={async (msg) => { setAdding(false); setNotice(msg); await load() }} onError={setError} />
@@ -161,7 +188,7 @@ export default function Matching() {
         <ListingColumn title={`Offers: who has it to sell (${visOff.length})`}
           empty={req ? 'No open offers of the same kind.' : 'No open offers.'}
           rows={visOff} selected={offId} onSelect={(id) => setOffId(id === offId ? null : id)}
-          who={who} table="offers" onStatus={setListing} highlight={req?.waste_code ?? null} />
+          who={who} table="offers" onStatus={setListing} highlight={req?.waste_code ?? null} scores={req ? scores : undefined} />
       </div>
 
       {req && off && (
@@ -181,10 +208,11 @@ export default function Matching() {
 }
 
 // ---------- one column of requests or offers ----------
-function ListingColumn({ title, empty, rows, selected, onSelect, who, table, onStatus, highlight }: {
+function ListingColumn({ title, empty, rows, selected, onSelect, who, table, onStatus, highlight, scores }: {
   title: string; empty: string; rows: (Offer | BuyRequest)[]; selected: number | null; onSelect: (id: number) => void
   who: (r: Offer | BuyRequest) => Who; table: 'offers' | 'requests'
   onStatus: (table: 'offers' | 'requests', id: number, s: ListingStatus) => void; highlight?: string | null
+  scores?: Record<number, Suggestion>
 }) {
   return (
     <div>
@@ -215,6 +243,9 @@ function ListingColumn({ title, empty, rows, selected, onSelect, who, table, onS
                     Added {fmt(r.created_at)}
                   </p>
                   {r.notes && <p className="text-xs text-leaf-900/60">Note: {r.notes}</p>}
+                  {scores && (scores[r.id]
+                    ? <p className="mt-1 text-xs"><span className="rounded bg-leaf-600 px-1.5 py-0.5 font-bold text-white">Match {scores[r.id].score}/100</span> <span className="text-leaf-900/70">{scores[r.id].reasons.join(' · ')}</span></p>
+                    : <p className="mt-1 text-xs text-leaf-900/50">Not a match for this request</p>)}
                 </div>
                 <select aria-label={`Status of ${table === 'offers' ? 'offer' : 'request'} ${r.id}`} value={r.status}
                   onChange={(e) => onStatus(table, r.id, e.target.value as ListingStatus)}

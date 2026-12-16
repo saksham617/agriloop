@@ -38,6 +38,7 @@ export default function Layout() {
           <nav className="flex flex-wrap gap-1 flex-1">
             <NavLink to="/" end className={linkClass}>{t('nav.home')}</NavLink>
             <NavLink to="/guide" className={linkClass}>{t('nav.knowledge')}</NavLink>
+            <NavLink to="/market" className={linkClass}>{t('match.market.nav')}</NavLink>
             <NavLink to="/news" className={linkClass}>{t('nav.news')}</NavLink>
             <NavLink to="/about" className={linkClass}>{t('nav.about')}</NavLink>
           </nav>

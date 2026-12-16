@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Profile } from '../lib/auth'
 import { DISTRICT_LIST_ID, DistrictOptions, groupByCrop } from '../components/Places'
+import { SuggestionList } from '../components/Match'
 import {
   GRADES, MATCH_STEPS, UNITS, addOffer, addRequest, myMatches, myOffers, myRequests, wasteCodes,
   withdrawOffer, withdrawRequest,
@@ -85,6 +86,7 @@ function Listings({ mode, profile }: { mode: Mode; profile: Profile }) {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [adding, setAdding] = useState(false)
+  const [open, setOpen] = useState<number | null>(null)
 
   async function load() {
     const { data, error } = isOffer ? await myOffers() : await myRequests()
@@ -127,7 +129,7 @@ function Listings({ mode, profile }: { mode: Mode; profile: Profile }) {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-semibold text-leaf-900">
-                    {r.kind === 'raw' ? wasteLabel(r.waste_code) : r.product}
+                    {r.kind === 'raw' ? (r.waste_code ? wasteLabel(r.waste_code) : r.item_name) : r.product}
                     {r.grade && <span className="ml-2 text-sm font-normal text-leaf-900/70">{t('market.grade')}: {t(`market.grades.${r.grade}`)}</span>}
                   </p>
                   <p className="text-sm text-leaf-900/80">
@@ -154,6 +156,14 @@ function Listings({ mode, profile }: { mode: Mode; profile: Profile }) {
                   )}
                 </div>
               </div>
+              {r.status === 'open' && (
+                <div className="mt-3 border-t border-leaf-600/10 pt-3">
+                  <button className={outlineBtn} onClick={() => setOpen(open === r.id ? null : r.id)} aria-expanded={open === r.id}>
+                    {open === r.id ? t('match.hide') : isOffer ? t('match.findBuyers') : t('match.findSellers')}
+                  </button>
+                  {open === r.id && <SuggestionList side={isOffer ? 'offer' : 'request'} listingId={r.id} />}
+                </div>
+              )}
             </div>
           )
         })}
@@ -174,8 +184,19 @@ function ListingForm({ mode, profile, onCancel, onSaved }: {
   const [f, setF] = useState({
     waste_code: '', product: '', grade: '' as Grade | '', quantity: '', unit: (isRaw ? 'tonnes' : 'pieces') as Unit,
     frequency: 'once' as 'once' | 'weekly' | 'monthly', date: '', district: profile.district ?? '', taluk: profile.taluk ?? '',
-    price: '', notes: '', village: '',
+    price: '', notes: '', village: '', item_name: '',
   })
+  const [gps, setGps] = useState<{ lat: number; lng: number } | null>(null)
+  const [gpsMsg, setGpsMsg] = useState('')
+  function askLocation() {
+    if (!navigator.geolocation) return setGpsMsg(t('match.locationError'))
+    navigator.geolocation.getCurrentPosition(
+      (p) => { setGps({ lat: Number(p.coords.latitude.toFixed(4)), lng: Number(p.coords.longitude.toFixed(4)) }); setGpsMsg(t('match.locationSet')) },
+      () => setGpsMsg(t('match.locationError')),
+      { timeout: 10000 },
+    )
+  }
+  const other = f.waste_code === '__other'
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value })
@@ -189,7 +210,7 @@ function ListingForm({ mode, profile, onCancel, onSaved }: {
     setError('')
     const quantity = Number(f.quantity)
     if (!(quantity > 0)) return setError(t('market.errQuantity'))
-    if (isRaw && !f.waste_code) return setError(t('market.errWaste'))
+    if (isRaw && (!f.waste_code || (other && f.item_name.trim().length < 2))) return setError(t('market.errWaste'))
     if (!isRaw && f.product.trim().length < 2) return setError(t('market.errProduct'))
     if (f.district.trim().length < 2) return setError(t('market.errDistrict'))
 
@@ -200,7 +221,10 @@ function ListingForm({ mode, profile, onCancel, onSaved }: {
       district: f.district.trim(),
       taluk: f.taluk.trim() || null,
       notes: f.notes.trim() || null,
-      ...(isRaw ? { waste_code: f.waste_code, grade: f.grade || null } : { product: f.product.trim() }),
+      ...(isRaw
+        ? (other ? { item_name: f.item_name.trim(), grade: f.grade || null } : { waste_code: f.waste_code, grade: f.grade || null })
+        : { product: f.product.trim() }),
+      ...(gps ?? {}),
     }
     const price = f.price === '' ? null : Number(f.price)
     setBusy(true)
@@ -224,8 +248,14 @@ function ListingForm({ mode, profile, onCancel, onSaved }: {
                   {list.map((c) => <option key={c} value={c}>{wasteLabel(c)}</option>)}
                 </optgroup>
               ))}
+              <option value="__other">{t('match.otherItem')}</option>
             </select>
           </Field>
+          {other && (
+            <Field label={t('match.otherItemLabel')} hint={t('match.otherItemHint')}>
+              <input className={input} value={f.item_name} onChange={set('item_name')} required minLength={2} maxLength={80} />
+            </Field>
+          )}
           <Field label={t('market.grade')}>
             <select className={input} value={f.grade} onChange={set('grade')}>
               <option value="">{t('market.anyGrade')}</option>
@@ -265,6 +295,10 @@ function ListingForm({ mode, profile, onCancel, onSaved }: {
       <Field label={t('market.taluk')}>
         <input className={input} value={f.taluk} onChange={set('taluk')} maxLength={60} />
       </Field>
+      <div className="md:col-span-2">
+        <button type="button" className={outlineBtn} onClick={askLocation}>📍 {t('match.useLocation')}</button>
+        <span className="ml-3 text-sm text-leaf-900/70">{gpsMsg || t('match.locationHint')}</span>
+      </div>
       {mode === 'have' && (
         <Field label={t('market.village')} hint={t('market.privateNote')}>
           <input className={input} value={f.village} onChange={set('village')} maxLength={80} />
