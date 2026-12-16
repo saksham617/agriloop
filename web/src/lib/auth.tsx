@@ -18,6 +18,12 @@ export type Profile = {
   language: string
   district: string | null
   taluk: string | null
+  /** migration 0009 */
+  about?: string | null
+  deals_in?: string[]
+  lat?: number | null
+  lng?: number | null
+  verified?: boolean
 }
 
 type AuthState = {

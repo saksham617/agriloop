@@ -86,3 +86,10 @@ const hi: Partial2<Text> = {
 }
 
 export const MATCH_TEXT = { en, kn, hi }
+
+// Menu labels for the marketplace (key: `shop.*`). Page text is English for now.
+export const SHOP_TEXT = {
+  en: { nav: { browse: 'Marketplace', prices: 'Prices & demand', messages: 'Messages', orders: 'Orders', post: 'Post listing' } },
+  kn: { nav: { browse: 'ಮಾರುಕಟ್ಟೆ', prices: 'ಬೆಲೆ ಮತ್ತು ಬೇಡಿಕೆ', messages: 'ಸಂದೇಶಗಳು', orders: 'ಆರ್ಡರ್‌ಗಳು', post: 'ಜಾಹೀರಾತು ಹಾಕಿ' } },
+  hi: { nav: { browse: 'मार्केटप्लेस', prices: 'भाव और माँग', messages: 'संदेश', orders: 'ऑर्डर', post: 'लिस्टिंग डालें' } },
+}

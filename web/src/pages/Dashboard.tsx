@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import type { Profile } from '../lib/auth'
 import { DISTRICT_LIST_ID, DistrictOptions, groupByCrop } from '../components/Places'
 import { SuggestionList } from '../components/Match'
+import { Link } from 'react-router-dom'
+import { uploadPhoto } from '../lib/shop'
 import {
   GRADES, MATCH_STEPS, UNITS, addOffer, addRequest, myMatches, myOffers, myRequests, wasteCodes,
   withdrawOffer, withdrawRequest,
@@ -55,9 +57,13 @@ export function RoleDashboard({ profile }: { profile: Profile }) {
   const tabs: Tab[] = profile.role === 'processor' ? ['need', 'sell', 'matches']
     : profile.role === 'farmer' ? ['have', 'matches'] : ['buy', 'matches']
   const [tab, setTab] = useState<Tab>(tabs[0])
+  const wantsPost = typeof window !== 'undefined' && window.location.hash === '#post'
+  useEffect(() => {
+    if (wantsPost) document.getElementById('post')?.scrollIntoView({ behavior: 'smooth' })
+  }, [wantsPost])
 
   return (
-    <div className="mt-10 max-w-4xl">
+    <div className="mt-10 max-w-4xl" id="post">
       <h2 className="text-2xl font-bold text-leaf-900">{t('market.dashTitle')}</h2>
       <p className="mt-2 text-leaf-900/80">{profile.role === 'farmer' ? t('market.farmerIntro') : t('market.dashIntro')}</p>
       <div className="mt-5 flex flex-wrap gap-2" role="tablist">
@@ -69,14 +75,14 @@ export function RoleDashboard({ profile }: { profile: Profile }) {
         ))}
       </div>
       <div className="mt-5">
-        {tab === 'matches' ? <MatchList /> : <Listings key={tab} mode={tab} profile={profile} />}
+        {tab === 'matches' ? <MatchList /> : <Listings key={tab} mode={tab} profile={profile} startAdding={wantsPost && tab === tabs[0]} />}
       </div>
     </div>
   )
 }
 
 // ---------- my requests / offers ----------
-function Listings({ mode, profile }: { mode: Mode; profile: Profile }) {
+function Listings({ mode, profile, startAdding }: { mode: Mode; profile: Profile; startAdding?: boolean }) {
   const { t } = useTranslation()
   const wasteLabel = useWasteLabel()
   const date = useDate()
@@ -85,7 +91,7 @@ function Listings({ mode, profile }: { mode: Mode; profile: Profile }) {
   const [rows, setRows] = useState<(Offer | BuyRequest)[] | null>(null)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
-  const [adding, setAdding] = useState(false)
+  const [adding, setAdding] = useState(!!startAdding)
   const [open, setOpen] = useState<number | null>(null)
 
   async function load() {
@@ -142,6 +148,9 @@ function Listings({ mode, profile }: { mode: Mode; profile: Profile }) {
                     <p className="text-sm text-leaf-900/70">{t(isOffer ? 'market.askShown' : 'market.maxShown', { price })}</p>
                   )}
                   {r.notes && <p className="mt-1 text-sm text-leaf-900/70">{r.notes}</p>}
+                  {r.status === 'open' && (
+                    <Link to={`/listing/${isOffer ? 'sell' : 'buy'}/${r.id}`} className="mt-1 inline-block text-sm font-semibold text-leaf-700 underline">View on the marketplace →</Link>
+                  )}
                   <p className="mt-1 text-xs text-leaf-900/50">{t('market.added', { date: date(r.created_at) })}</p>
                 </div>
                 <div className="flex items-center gap-3">
@@ -184,8 +193,10 @@ function ListingForm({ mode, profile, onCancel, onSaved }: {
   const [f, setF] = useState({
     waste_code: '', product: '', grade: '' as Grade | '', quantity: '', unit: (isRaw ? 'tonnes' : 'pieces') as Unit,
     frequency: 'once' as 'once' | 'weekly' | 'monthly', date: '', district: profile.district ?? '', taluk: profile.taluk ?? '',
-    price: '', notes: '', village: '', item_name: '',
+    price: '', notes: '', village: '', item_name: '', description: '',
   })
+  const [pricePublic, setPricePublic] = useState(true)
+  const [photo, setPhoto] = useState<File | null>(null)
   const [gps, setGps] = useState<{ lat: number; lng: number } | null>(null)
   const [gpsMsg, setGpsMsg] = useState('')
   function askLocation() {
@@ -228,6 +239,13 @@ function ListingForm({ mode, profile, onCancel, onSaved }: {
     }
     const price = f.price === '' ? null : Number(f.price)
     setBusy(true)
+    let photo_path: string | null = null
+    if (photo) {
+      const up = await uploadPhoto(profile.user_id, photo)
+      if (up.error) { setBusy(false); return setError(up.error) }
+      photo_path = up.path
+    }
+    Object.assign(common, { description: f.description.trim() || null, photo_path, price_public: pricePublic })
     const { error } = isOffer
       ? await addOffer({ ...common, ready_from: f.date || null, price_hint: price, ...(mode === 'have' ? { village: f.village.trim() || null } : {}) })
       : await addRequest({ ...common, frequency: f.frequency, needed_by: f.date || null, price_max: price })
@@ -304,11 +322,27 @@ function ListingForm({ mode, profile, onCancel, onSaved }: {
           <input className={input} value={f.village} onChange={set('village')} maxLength={80} />
         </Field>
       )}
-      <Field label={isOffer ? t('market.priceHint') : t('market.priceMax')} hint={t('market.privateNote')}>
-        <input className={input} type="number" min="0" step="any" inputMode="decimal" value={f.price} onChange={set('price')} />
-      </Field>
+      <div>
+        <Field label={isOffer ? t('market.priceHint') : t('market.priceMax')}>
+          <input className={input} type="number" min="0" step="any" inputMode="decimal" value={f.price} onChange={set('price')} />
+        </Field>
+        <label className="mt-2 flex items-center gap-2 text-sm text-leaf-900/80">
+          <input type="checkbox" checked={pricePublic} onChange={(e) => setPricePublic(e.target.checked)} />
+          Show this price on the marketplace
+        </label>
+      </div>
       <div className="md:col-span-2">
-        <Field label={t('market.notes')}>
+        <Field label="Description (shown on the marketplace)" hint="Quality, packing, how it is stored, pickup details…">
+          <textarea className={input} rows={3} maxLength={600} value={f.description} onChange={set('description')} />
+        </Field>
+      </div>
+      <div className="md:col-span-2">
+        <Field label="Photo (optional, under 3 MB)">
+          <input className={input} type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} />
+        </Field>
+      </div>
+      <div className="md:col-span-2">
+        <Field label={t('market.notes')} hint="Private: only the AgriLoop team sees this">
           <textarea className={input} rows={2} maxLength={1000} value={f.notes} onChange={set('notes')} />
         </Field>
       </div>
