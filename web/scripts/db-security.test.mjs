@@ -232,7 +232,7 @@ check('marketplace never shows owner ids, village, notes or phone', !('owner_id'
 r = await as(F, `insert into offers (kind, waste_code, quantity, unit, district, price_hint, price_public) values ('raw','ARECA.SHEATH.LOOSE.DRY',1,'tonnes','Tumakuru',999,false) returning id`)
 const hidOffer = r.rows?.[0]?.id
 r = await as(null, `select price from browse_listings('sell') where id = ${hidOffer}`); check('price hidden when the seller unticks it', r.rows?.length===1 && r.rows[0].price===null, r)
-check('farmers appear only as "Farmer"; team listings as AgriLoop', B.some(x=>x.seller_name==='Farmer') && B.some(x=>x.seller_name==='AgriLoop (for a farmer)' && x.verified), B.map(x=>x.seller_name))
+check('farmers appear only as "Farmer"; team listings as AgriLoop', B.some(x=>x.seller_name==='Farmer') && B.some(x=>x.seller_name==='Listed by AgriLoop' && x.verified), B.map(x=>x.seller_name))
 r = await as(F, `insert into offers (kind, waste_code, grade, quantity, unit, district, price_hint, description) values ('raw','ARECA.SHEATH.LOOSE.DRY','A',4,'tonnes','Tumakuru',2500,'Clean dry sheaths') returning id, price_public`)
 const pubOffer = r.rows?.[0]?.id
 check('new listings show their price by default', r.rows?.[0]?.price_public===true, r)

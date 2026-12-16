@@ -137,7 +137,7 @@ end $$;
 create or replace function seller_label(owner uuid) returns text
 language sql stable security definer set search_path = public as $$
   select case
-    when owner is null then 'AgriLoop (for a farmer)'
+    when owner is null then 'Listed by AgriLoop'
     else coalesce((select case when p.role = 'farmer' then 'Farmer'
                                else coalesce(nullif(trim(p.org_name), ''), 'Business') end
                    from profiles p where p.user_id = owner), 'Member') end

@@ -111,7 +111,7 @@ export default function Listing() {
             )}
             <p className="mt-3 text-xs text-leaf-900/60">
               {l.seller.member_since ? `Member since ${new Date(l.seller.member_since).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })} · ` : ''}
-              {l.seller.open_listings} open listing{l.seller.open_listings === 1 ? '' : 's'}
+              {l.seller.type !== 'team' && `${l.seller.open_listings} open listing${l.seller.open_listings === 1 ? '' : 's'}`}
             </p>
           </div>
 
