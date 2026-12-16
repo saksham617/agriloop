@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth, type Role, type Status } from '../lib/auth'
 import Matching from './AdminMatching'
 import Farmers from './AdminFarmers'
+import AnswersSummary from './AdminAnswers'
 
 // Admin dashboard (Phase B step 3). English only: it is used by the AgriLoop team, not the public.
 // Every action goes through the database's own checks (migrations 0002 and 0004),
@@ -55,7 +56,7 @@ const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('en-
 
 export default function Admin() {
   const { session, profile, loading } = useAuth()
-  const [tab, setTab] = useState<'users' | 'farmers' | 'matching' | 'news'>('users')
+  const [tab, setTab] = useState<'users' | 'farmers' | 'matching' | 'answers' | 'news'>('users')
 
   if (loading) return <Section title="Admin"><p>Loading…</p></Section>
   if (!session) return <Navigate to="/login" replace />
@@ -63,15 +64,15 @@ export default function Admin() {
 
   return (
     <Section title="Admin dashboard" intro="Approve accounts, add farmers and their logins, match buyers with sellers, and add news. Only admins can see this page.">
-      <div className="mb-6 flex gap-2" role="tablist">
-        {(['users', 'farmers', 'matching', 'news'] as const).map((k) => (
+      <div className="mb-6 flex flex-wrap gap-2" role="tablist">
+        {(['users', 'farmers', 'matching', 'answers', 'news'] as const).map((k) => (
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
             className={`rounded-lg px-4 py-2 text-sm font-semibold ${tab === k ? 'bg-leaf-600 text-white' : 'bg-white text-leaf-800 border border-leaf-600/30 hover:bg-leaf-50'}`}>
-            {{ users: 'Accounts', farmers: 'Farmers', matching: 'Matching', news: 'News' }[k]}
+            {{ users: 'Accounts', farmers: 'Farmers', matching: 'Matching', answers: 'What people told us', news: 'News' }[k]}
           </button>
         ))}
       </div>
-      {tab === 'users' ? <Users me={session.user.id} /> : tab === 'farmers' ? <Farmers /> : tab === 'matching' ? <Matching /> : <News />}
+      {tab === 'users' ? <Users me={session.user.id} /> : tab === 'farmers' ? <Farmers /> : tab === 'matching' ? <Matching /> : tab === 'answers' ? <AnswersSummary /> : <News />}
     </Section>
   )
 }

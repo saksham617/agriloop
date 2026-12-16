@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { supabase } from '../lib/supabase'
 import { MARKET_TEXT } from '../i18n-market'
-import { DISTRICT_LIST_ID, DistrictOptions, groupByCrop } from '../components/Places'
+import { DistrictOptions } from '../components/Places'
+import { DISTRICT_LIST_ID, groupByCrop } from '../lib/places'
 import {
   GRADES, MATCH_STEPS, UNITS, wasteCodes,
   type BuyRequest, type Grade, type Kind, type ListingStatus, type MatchStatus, type Offer, type Unit,

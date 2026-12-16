@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { supabase } from '../lib/supabase'
 import { farmerLoginEmail } from '../lib/farmer'
+import { QuestionFields } from '../components/Questions'
+import { cleanAnswers, englishText, QUESTIONS, type Answers } from '../lib/questions'
 
 // Admin "Farmers" tab (Phase B step 7). English only: used by the AgriLoop team.
 // Add farmers (with their consent), then give each one a login: mobile number + 6-digit PIN.
@@ -177,6 +179,7 @@ function AddFarmer({ id, onSaved, onError }: { id: string; onSaved: (id: string)
     farmer_id: id, name: '', phone: '', language: 'Kannada', smartphone: '', whatsapp: '', upi: '',
     best_contact_time: '', consent_data: false, consent_photos: false, consent_date: today(), notes: '',
   })
+  const [answers, setAnswers] = useState<Answers>({})
   const [busy, setBusy] = useState(false)
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value })
   const yn = (k: 'smartphone' | 'whatsapp' | 'upi', label: string) => (
@@ -197,6 +200,7 @@ function AddFarmer({ id, onSaved, onError }: { id: string; onSaved: (id: string)
       smartphone: f.smartphone || null, whatsapp: f.whatsapp || null, upi: f.upi || null,
       best_contact_time: f.best_contact_time.trim() || null,
       consent_data: 'Yes', consent_photos: f.consent_photos ? 'Yes' : 'No', consent_date: f.consent_date, notes: f.notes.trim() || null,
+      answers: Object.keys(cleanAnswers(answers)).length ? cleanAnswers(answers) : null,
     })
     setBusy(false)
     if (error) onError(error.code === '23505' ? `The ID ${f.farmer_id} is already used. Change it and try again.` : error.message)
@@ -219,6 +223,10 @@ function AddFarmer({ id, onSaved, onError }: { id: string; onSaved: (id: string)
       <Field label="Best time to call"><input className={input} value={f.best_contact_time} onChange={set('best_contact_time')} placeholder="morning" /></Field>
       <Field label="Consent given on"><input className={input} type="date" value={f.consent_date} onChange={set('consent_date')} required /></Field>
       <div className="md:col-span-3"><Field label="Notes"><input className={input} value={f.notes} onChange={set('notes')} maxLength={1000} /></Field></div>
+      <div className="rounded-xl border border-leaf-600/15 bg-leaf-50/60 p-4 md:col-span-4">
+        <p className="mb-3 text-sm font-semibold text-leaf-900">Short questions (ask the farmer, tap their answers; all optional)</p>
+        <QuestionFields questions={QUESTIONS.farmer} value={answers} onChange={setAnswers} text={englishText} />
+      </div>
       <label className="flex items-start gap-2 text-sm text-leaf-900 md:col-span-4">
         <input type="checkbox" className="mt-1" checked={f.consent_data} onChange={(e) => setF({ ...f, consent_data: e.target.checked })} />
         The farmer agreed that AgriLoop keeps their name, phone and farm location to buy their waste and pay them. (Required)
