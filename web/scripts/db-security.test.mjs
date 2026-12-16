@@ -166,4 +166,45 @@ const before = L?.encrypted_password
 r = await as(A, `select admin_set_farmer_pin('FMR-001','739154')`); check('admin resets PIN', !r.err, r)
 r = await db.query(`select encrypted_password from auth.users where id = '${FL}'`); check('PIN hash changed', r.rows[0].encrypted_password !== before, r.rows)
 r = await as(A, `select admin_set_farmer_pin('FMR-002','739154')`); check('cannot reset PIN for farmer without login', !!r.err, r)
+
+// ---- 0008: places, smart matching, interest clicks, market summary ----
+r = await as(null, 'select count(*)::int c from places'); check('visitor can read places', r.rows?.[0].c>=40, r)
+r = await as(P, `insert into places(name,state,lat,lng) values('Nowhere','X',20,80)`); check('non-team cannot add places', !!r.err, r)
+r = await as(null, `select km_between(13.34,77.10,12.97,77.59) k`); check('distance Tumakuru to Bengaluru is about 66 km', Number(r.rows?.[0].k)>55 && Number(r.rows?.[0].k)<80, r)
+r = await as(F, RAW()); check('offer gets map point from its district', !r.err, r)
+const nearOffer = r.rows?.[0]?.id
+r = await db.query(`select lat, lng from offers where id = ${nearOffer}`); check('district point filled in', Number(r.rows[0].lat)===13.34, r.rows)
+r = await as(A, `insert into offers (kind, waste_code, grade, quantity, unit, district, price_hint, notes) values
+  ('raw','ARECA.SHEATH.LOOSE.DRY','A',10,'tonnes','Shivamogga',3,'far'), ('raw','ARECA.SHEATH.LOOSE.DRY','A',10,'tonnes','Panipat',2,'very far') returning id`); check('team adds offers in other districts', !r.err, r)
+r = await as(F, `insert into offers (kind, item_name, quantity, unit, district) values ('raw','Coconut husk',3,'tonnes','Tumakuru') returning id`); check('farmer lists a crop that is not in the code list', !r.err, r)
+const huskOffer = r.rows?.[0]?.id
+r = await as(F, `insert into offers (kind, quantity, unit, district) values ('raw',3,'tonnes','Tumakuru')`); check('raw offer still needs an item', !!r.err, r)
+r = await as(F, `insert into offers (kind, item_name, quantity, unit, district, lat, lng) values ('raw','Coconut husk',3,'tonnes','Tumakuru', 51.5, -0.1)`); check('GPS point outside India refused', !!r.err, r)
+r = await as(P, `insert into requests (kind, waste_code, grade, quantity, unit, district, price_max, needed_by) values ('raw','ARECA.SHEATH.LOOSE.DRY','A',5,'tonnes','Tumakuru',4, current_date + 30) returning id`); check('factory posts a request for matching', !r.err, r)
+const sReq = r.rows?.[0]?.id
+r = await as(P, `select * from suggest_sellers(${sReq})`)
+const S = r.rows ?? []
+check('buyer gets ranked seller suggestions', !r.err && S.length>=3 && S.every((x,i)=>i===0||S[i-1].score>=x.score), r)
+const sc = (d) => S.find(x=>x.district===d && x.grade==='A')?.score
+check('nearer seller of the same item and grade ranks higher', Number(S[0]?.distance_km)===0 && sc('Tumakuru') > sc('Shivamogga') && sc('Shivamogga') > sc('Panipat'), S.map(x=>[x.district,x.grade,x.score]))
+check('buyer never sees seller price, name or village', S.every(x=>x.price===null) && !JSON.stringify(S).includes('Secret village') && !('owner_id' in (S[0]??{})), S[0])
+check('suggestions explain the score', S[0] && Array.isArray(S[0].reasons) && S[0].reasons.length>0 && S[0].parts.distance===30, S[0])
+r = await as(P2, `select * from suggest_sellers(${sReq})`); check("other factory cannot see suggestions for someone else's request", !!r.err, r)
+r = await as(null, `select * from suggest_sellers(${sReq})`); check('visitor cannot get suggestions', !!r.err, r)
+r = await as(A, `select price from suggest_sellers(${sReq})`); check('team sees asking prices in suggestions', r.rows?.some(x=>x.price!==null), r)
+r = await as(F, `select * from suggest_buyers(${nearOffer})`); check('seller finds buyers for own offer', !r.err && r.rows.some(x=>x.listing_id===sReq) && r.rows.every(x=>x.price===null), r)
+r = await as(P, `select * from suggest_buyers(${nearOffer})`); check("cannot find buyers for someone else's offer", !!r.err, r)
+r = await as(P, `insert into requests (kind, item_name, quantity, unit, district) values ('raw','coconut husk',2,'tonnes','Tumakuru') returning id`); check('factory requests a crop not in the code list', !r.err, r)
+const huskReq = r.rows?.[0]?.id
+r = await as(P, `select listing_id from suggest_sellers(${huskReq})`); check('free-text crop names are matched', r.rows?.length===1 && r.rows[0].listing_id===huskOffer, r)
+r = await as(P, `select mark_interest(${nearOffer}, ${sReq}, 'interested') id`); check('buyer marks interest in a suggestion', !r.err, r)
+r = await as(P, `select mark_interest(${nearOffer}, ${sReq}, 'not_relevant')`); check('buyer can change the answer', !r.err, r)
+r = await as(P2, `select mark_interest(${nearOffer}, ${sReq}, 'interested')`); check('stranger cannot mark interest', !!r.err, r)
+r = await as(P, `insert into match_interest (offer_id, request_id, by_user, side, action) values (${nearOffer}, ${sReq}, '${P}', 'buyer', 'interested')`); check('interest only through mark_interest', !!r.err, r)
+r = await as(P, 'select action, side, score from match_interest'); check('buyer sees own interest click', r.rows?.length===1 && r.rows[0].action==='not_relevant' && r.rows[0].side==='buyer' && r.rows[0].score>0, r)
+r = await as(P2, 'select count(*)::int c from match_interest'); check("others cannot see someone's clicks", r.rows?.[0].c===0, r)
+r = await as(A, 'select count(*)::int c from match_interest'); check('team sees all interest clicks', r.rows?.[0].c===1, r)
+r = await as(null, 'select * from market_demand()'); check('visitor sees market supply and demand', !r.err && r.rows.some(x=>x.item==='ARECA.SHEATH.LOOSE.DRY' && x.supply_listings>0 && x.demand_listings>0), r)
+const sheath = r.rows?.find(x=>x.item==='ARECA.SHEATH.LOOSE.DRY'), husk = r.rows?.find(x=>x.item==='coconut husk')
+check('median price shown only with 3 or more prices', sheath && sheath.median_ask!==null && husk && husk.median_ask===null, [sheath, husk])
 console.log(`\n${pass} passed, ${fail} failed`)

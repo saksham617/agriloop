@@ -11,6 +11,7 @@ import { Account, Login, Signup } from './pages/Auth'
 import { AuthProvider } from './lib/auth'
 import Admin from './pages/Admin'
 import News from './pages/News'
+import Market from './pages/Market'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -20,6 +21,7 @@ createRoot(document.getElementById('root')!).render(
         <Route element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="guide" element={<Guide />} />
+          <Route path="market" element={<Market />} />
           <Route path="news" element={<News />} />
           <Route path="about" element={<About />} />
           <Route path="login" element={<Login />} />
