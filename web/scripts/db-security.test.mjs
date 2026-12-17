@@ -304,4 +304,15 @@ r = await as(A, `select make_offer(${conv2}, 3, 10) id`); const toff = r.rows?.[
 r = await as(N, `select respond_offer(${toff}, false)`); check('buyer declines an offer', !r.err, r)
 r = await db.query(`select status from messages where id = ${toff}`); check('declined offer recorded', r.rows[0].status==='declined', r.rows)
 r = await as(null, `select * from my_inbox()`); check('visitor has no inbox', !!r.err || r.rows.length===0, r)
+
+// ---- 0013: public impact totals ----
+r = await as(null, `select impact_stats() s`); const st = r.rows?.[0]?.s
+check('visitor can read impact totals', !r.err && st && st.delivered_orders===1, r)
+r = await db.query(`select coalesce(sum(to_tonnes(quantity, unit)),0)::float t from orders where status='delivered'`)
+check('delivered tonnes match the orders', Number(st?.delivered_tonnes)===Number(r.rows[0].t), { st, t: r.rows[0].t })
+check('deal value hidden until 3 delivered deals', st && st.delivered_value===null, st)
+check('impact totals hold no names or places', st && !JSON.stringify(st).match(/Farmer|Asha|Buyer Co|Tumakuru|Shivamogga/), st)
+r = await db.query(`select to_tonnes(500,'kg')::float a, to_tonnes(20,'quintals')::float b, to_tonnes(3,'tonnes')::float c, to_tonnes(40,'bales') d`)
+check('unit conversion: kg, quintals, tonnes; bales not guessed', r.rows[0].a===0.5 && r.rows[0].b===2 && r.rows[0].c===3 && r.rows[0].d===null, r.rows)
+r = await as(null, `select count(*)::int c from orders`); check('orders stay private to visitors', !!r.err || r.rows[0].c===0, r)
 console.log(`\n${pass} passed, ${fail} failed`)

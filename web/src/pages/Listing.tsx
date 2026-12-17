@@ -9,7 +9,7 @@ import { VerifiedBadge } from './Browse'
 // One listing: details, the lister's public profile, and "message" / "make an offer".
 
 const SELLER_TYPE: Record<string, string> = {
-  farmer: 'Farmer', processor: 'Processor / factory', enterprise: 'Company / buyer', team: 'Listed by AgriLoop for a farmer', admin: 'AgriLoop',
+  farmer: 'Farmer', processor: 'Processor / factory', enterprise: 'Company / buyer', team: 'The AgriLoop team handles this listing and answers your messages', admin: 'AgriLoop',
 }
 
 export default function Listing() {

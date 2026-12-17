@@ -41,6 +41,7 @@ export default function Layout() {
       <NavLink to="/" end className={linkClass}>{t('nav.home')}</NavLink>
       <NavLink to="/browse" className={linkClass}>{t('shop.nav.browse')}</NavLink>
       <NavLink to="/market" className={linkClass}>{t('shop.nav.prices')}</NavLink>
+      <NavLink to="/impact" className={linkClass}>🌱 Impact</NavLink>
       {active && (
         <>
           <NavLink to="/messages" className={linkClass}>

@@ -193,3 +193,25 @@ export const timeAgo = (iso: string) => {
   if (s < 86400) return `${Math.floor(s / 3600)} h ago`
   return `${Math.floor(s / 86400)} d ago`
 }
+
+export type ImpactStats = {
+  delivered_orders: number
+  delivered_tonnes: number
+  delivered_other_units: number
+  delivered_value: number | null
+  in_progress_orders: number
+  in_progress_tonnes: number
+  listed_lots: number
+  listed_tonnes: number
+  listed_other_units: number
+  listed_districts: number
+  wanted_lots: number
+  wanted_tonnes: number
+  as_of: string
+}
+
+/** Public totals for the Impact page (migration 0013). */
+export const impactStats = async (): Promise<{ data: ImpactStats | null; error: string | null }> => {
+  const { data, error } = await supabase.rpc('impact_stats')
+  return { data: (data as ImpactStats) ?? null, error: error?.message ?? null }
+}

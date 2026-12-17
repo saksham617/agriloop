@@ -68,7 +68,7 @@ export default function Home() {
               <Stat value={stats ? String(stats.sell) : '…'} label="Lots for sale" />
               <Stat value={stats ? String(stats.buy) : '…'} label="Buyer requests" />
               <Stat value={stats ? String(stats.districts) : '…'} label="Districts" />
-              <Stat value="3" label="Languages" />
+              <Link to="/impact" className="block transition hover:-translate-y-0.5"><Stat value="🌱" label="See burning avoided →" /></Link>
             </div>
             <div className="rounded-2xl bg-white/10 p-4 text-sm ring-1 ring-white/15 backdrop-blur">
               <p className="font-semibold">✨ Ask AgriLoop AI</p>
