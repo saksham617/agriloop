@@ -82,11 +82,19 @@ function Users({ me }: { me: string }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState<string | null>(null)
   const [pick, setPick] = useState<Record<string, Role>>({})
+  const [verified, setVerified] = useState<Record<string, boolean>>({})
+  const [openSignup, setOpenSignup] = useState<boolean | null>(null)
 
   const load = useCallback(async () => {
-    const { data, error } = await supabase.rpc('admin_list_users')
+    const [{ data, error }, v, st] = await Promise.all([
+      supabase.rpc('admin_list_users'),
+      supabase.from('profiles').select('user_id, verified'),
+      supabase.from('app_settings').select('open_signup').maybeSingle(),
+    ])
     if (error) setError(error.message)
     else setRows(data as UserRow[])
+    setVerified(Object.fromEntries(((v.data ?? []) as { user_id: string; verified: boolean }[]).map((x) => [x.user_id, x.verified])))
+    setOpenSignup(st.data ? !!st.data.open_signup : null)
   }, [])
   useEffect(() => { load() }, [load])
 
@@ -108,6 +116,19 @@ function Users({ me }: { me: string }) {
 
   return (
     <div>
+      {openSignup !== null && (
+        <div className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-leaf-600/20 bg-white p-4">
+          <div className="flex-1">
+            <p className="font-semibold text-leaf-900">Registration: {openSignup ? 'open' : 'approval needed'}</p>
+            <p className="text-sm text-leaf-900/70">{openSignup
+              ? 'Farmers, factories and companies who sign up can trade at once. Team accounts still wait for you.'
+              : 'Every new account waits here until you approve it.'}</p>
+          </div>
+          <button className={openSignup ? btnRed : btnGreen} onClick={() => run('settings', () => supabase.rpc('set_open_signup', { p_open: !openSignup }))}>
+            {openSignup ? 'Require approval' : 'Open registration'}
+          </button>
+        </div>
+      )}
       <p className="mb-4 text-sm text-leaf-900/70">
         {rows.length} {rows.length === 1 ? 'account' : 'accounts'} · <b>{counts.pending} waiting</b> · {counts.approved} approved · {counts.blocked} paused
       </p>
@@ -122,6 +143,7 @@ function Users({ me }: { me: string }) {
                 <div className="min-w-0">
                   <p className="font-semibold text-leaf-900">
                     {u.display_name || '(no name)'}{u.org_name ? ` · ${u.org_name}` : ''}{self ? ' (you)' : ''}
+                    {verified[u.user_id] && <span className="ml-2 rounded-full bg-sky-100 px-2 py-0.5 text-xs font-semibold text-sky-800">✓ Verified</span>}
                   </p>
                   <p className="text-sm text-leaf-900/70 break-all">
                     {u.email}{!u.email_confirmed && ' · email not confirmed'}{u.phone ? ` · ${u.phone}` : ''}
@@ -151,6 +173,12 @@ function Users({ me }: { me: string }) {
                       {u.status === 'approved' ? 'Save role' : 'Approve'}
                     </button>
                   ) : null}
+                  {u.status === 'approved' && (
+                    <button className={btnLine} disabled={busy === u.user_id}
+                      onClick={() => run(u.user_id, () => supabase.rpc('set_verified', { target: u.user_id, p_verified: !verified[u.user_id] }))}>
+                      {verified[u.user_id] ? 'Remove badge' : 'Mark verified'}
+                    </button>
+                  )}
                   {u.status !== 'blocked' && (
                     <button className={btnRed} disabled={busy === u.user_id} onClick={() => setStatus(u, 'blocked')}>Pause</button>
                   )}

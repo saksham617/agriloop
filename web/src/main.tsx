@@ -12,6 +12,11 @@ import { AuthProvider } from './lib/auth'
 import Admin from './pages/Admin'
 import News from './pages/News'
 import Market from './pages/Market'
+import Browse from './pages/Browse'
+import Listing from './pages/Listing'
+import Messages from './pages/Messages'
+import Impact from './pages/Impact'
+import Orders from './pages/Orders'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -21,7 +26,13 @@ createRoot(document.getElementById('root')!).render(
         <Route element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="guide" element={<Guide />} />
+          <Route path="browse" element={<Browse />} />
+          <Route path="listing/:side/:id" element={<Listing />} />
+          <Route path="messages" element={<Messages />} />
+          <Route path="messages/:id" element={<Messages />} />
+          <Route path="orders" element={<Orders />} />
           <Route path="market" element={<Market />} />
+          <Route path="impact" element={<Impact />} />
           <Route path="news" element={<News />} />
           <Route path="about" element={<About />} />
           <Route path="login" element={<Login />} />

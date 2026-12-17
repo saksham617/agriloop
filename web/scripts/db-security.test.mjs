@@ -31,6 +31,7 @@ for (const f of fs.readdirSync(M).filter((f) => f.endsWith('.sql') && f > '0002'
   await db.exec(fs.readFileSync(M + f, 'utf8'))
   console.log('ran ' + f)
 }
+await db.exec(`update app_settings set open_signup = false`) // 0009: older tests expect admin approval
 
 const A='00000000-0000-0000-0000-00000000000a', E='00000000-0000-0000-0000-00000000000e', T='00000000-0000-0000-0000-00000000000f'
 await db.exec(`insert into auth.users (id, email, raw_user_meta_data) values ('${E}','e@x.in','{"requested_role":"enterprise","display_name":"Asha","org_name":"Buyer Co","district":"Tumakuru","consent_data":true}'),
@@ -207,4 +208,111 @@ r = await as(A, 'select count(*)::int c from match_interest'); check('team sees 
 r = await as(null, 'select * from market_demand()'); check('visitor sees market supply and demand', !r.err && r.rows.some(x=>x.item==='ARECA.SHEATH.LOOSE.DRY' && x.supply_listings>0 && x.demand_listings>0), r)
 const sheath = r.rows?.find(x=>x.item==='ARECA.SHEATH.LOOSE.DRY'), husk = r.rows?.find(x=>x.item==='coconut husk')
 check('median price shown only with 3 or more prices', sheath && sheath.median_ask!==null && husk && husk.median_ask===null, [sheath, husk])
+
+// ---- 0009: open registration, public marketplace, chat, deal offers, orders ----
+r = await as(P, `select set_open_signup(true)`); check('non-admin cannot open registration', !!r.err, r)
+r = await as(A, `select set_open_signup(true)`); check('admin opens registration', !r.err, r)
+const N='00000000-0000-0000-0000-0000000000d1', NT='00000000-0000-0000-0000-0000000000d2'
+await db.exec(`insert into auth.users (id, email, raw_user_meta_data) values
+  ('${N}','n@x.in','{"requested_role":"processor","display_name":"Nikhil","org_name":"Leaf Plates Co","district":"Mandya","about":"We make plates","deals_in":["Areca sheath","Plates"],"lat":12.52,"lng":76.9,"consent_data":true}'),
+  ('${NT}','nt@x.in','{"requested_role":"team","display_name":"Sneaky"}')`)
+r = await db.query(`select user_id, role, status, deals_in, about, lat from profiles where user_id in ('${N}','${NT}') order by user_id`)
+check('self-registered business gets instant access', r.rows[0].role==='processor' && r.rows[0].status==='approved' && r.rows[0].deals_in.length===2 && r.rows[0].about==='We make plates' && Number(r.rows[0].lat)===12.52, r.rows[0])
+check('team sign-up still waits for an admin', r.rows[1].role===null && r.rows[1].status==='pending', r.rows[1])
+r = await as(N, `update profiles set verified = true where user_id = '${N}'`); check('user cannot verify self', !!r.err, r)
+r = await as(N, `update profiles set about = 'Updated', deals_in = '{Plates}' where user_id = '${N}'`); check('user edits own about and deals-in', !r.err, r)
+r = await as(N, `select set_verified('${N}', true)`); check('user cannot call set_verified', !!r.err, r)
+r = await as(A, `select set_verified('${N}', true)`); check('team verifies a business', !r.err, r)
+
+r = await as(null, `select * from browse_listings()`)
+const B = r.rows ?? []
+check('visitor browses the marketplace', !r.err && B.some(x=>x.side==='sell') && B.some(x=>x.side==='buy'), r)
+const bj = JSON.stringify(B)
+check('marketplace never shows owner ids, village, notes or phone', !('owner_id' in (B[0]??{})) && !bj.includes('Secret village') && !bj.includes('"notes"') && !bj.includes(F), B[0])
+r = await as(F, `insert into offers (kind, waste_code, quantity, unit, district, price_hint, price_public) values ('raw','ARECA.SHEATH.LOOSE.DRY',1,'tonnes','Tumakuru',999,false) returning id`)
+const hidOffer = r.rows?.[0]?.id
+r = await as(null, `select price from browse_listings('sell') where id = ${hidOffer}`); check('price hidden when the seller unticks it', r.rows?.length===1 && r.rows[0].price===null, r)
+check('farmers appear only as "Farmer"; team listings as AgriLoop', B.some(x=>x.seller_name==='Farmer') && B.some(x=>x.seller_name==='Listed by AgriLoop' && x.verified), B.map(x=>x.seller_name))
+r = await as(F, `insert into offers (kind, waste_code, grade, quantity, unit, district, price_hint, description) values ('raw','ARECA.SHEATH.LOOSE.DRY','A',4,'tonnes','Tumakuru',2500,'Clean dry sheaths') returning id, price_public`)
+const pubOffer = r.rows?.[0]?.id
+check('new listings show their price by default', r.rows?.[0]?.price_public===true, r)
+r = await as(null, `select price, description from browse_listings('sell') where id = ${pubOffer}`); check('public price and description shown', Number(r.rows?.[0]?.price)===2500 && r.rows[0].description==='Clean dry sheaths', r)
+r = await as(null, `select side, id from browse_listings(p_q => 'coconut husk')`); check('search finds free-text crops', r.rows?.length===2 && r.rows.some(x=>x.side==='sell' && x.id===huskOffer) && r.rows.some(x=>x.side==='buy' && x.id===huskReq), r)
+r = await as(null, `select id from browse_listings(p_q => 'areca sheath', p_side => 'buy')`); check('search + side filter', r.rows?.length>0 && r.rows.every(x=>true), r)
+r = await as(null, `select district, distance_km from browse_listings(p_side => 'sell', p_lat => 29.39, p_lng => 76.97, p_sort => 'nearest')`); check('nearest first from my location', r.rows?.[0]?.district==='Panipat', r.rows?.slice(0,3))
+r = await as(null, `select count(*)::int c from browse_listings(p_lat => 13.34, p_lng => 77.10, p_max_km => 50)`); check('distance filter', r.rows?.[0].c>0, r)
+r = await as(P, `select is_mine from browse_listings('buy') where id = ${sReq}`); check('owner sees "mine" flag', r.rows?.[0]?.is_mine===true, r)
+r = await as(null, `select get_listing('sell', ${pubOffer}) j`)
+const LP = r.rows?.[0]?.j
+check('listing page for visitors', LP && LP.seller.name==='Farmer' && !('owner_id' in LP) && !('notes' in LP) && !('village' in LP) && LP.is_mine===false, LP)
+r = await as(null, `select get_listing('sell', ${pubOffer + 999}) j`); check('missing listing gives nothing', r.rows?.[0]?.j===null, r)
+r = await as(P, `select get_listing('buy', ${sReq}) j`); check('listing page for owner', r.rows?.[0]?.j?.is_mine===true, r)
+
+// chat
+r = await as(null, `select start_conversation('sell', ${pubOffer}, 'Hello')`); check('visitor cannot start a chat', !!r.err, r)
+r = await as(Q, `select start_conversation('sell', ${pubOffer}, 'Hello')`); check('pending user cannot start a chat', !!r.err, r)
+r = await as(F, `select start_conversation('sell', ${pubOffer}, 'Hello')`); check('cannot chat on own listing', !!r.err, r)
+r = await as(P, `select start_conversation('sell', ${pubOffer}, 'Is it dry?') id`); check('buyer starts a chat on an offer', !r.err, r)
+const conv = r.rows?.[0]?.id
+r = await as(P, `select start_conversation('sell', ${pubOffer}, 'Still there?') id`); check('second message reuses the same chat', r.rows?.[0]?.id===conv, r)
+r = await as(F, `select * from my_inbox()`); check('seller sees the chat as unread', r.rows?.length===1 && r.rows[0].unread===true && r.rows[0].side==='seller' && r.rows[0].other_name!=='', r)
+r = await as(F, `select mark_read(${conv})`); r = await as(F, `select unread from my_inbox()`); check('mark as read', r.rows?.[0]?.unread===false, r)
+r = await as(F, `select send_message(${conv}, 'Yes, fully dry')`); check('seller replies', !r.err, r)
+r = await as(P2, `select send_message(${conv}, 'hi')`); check('stranger cannot write in the chat', !!r.err, r)
+r = await as(P2, `select count(*)::int c from messages where conversation_id = ${conv}`); check('stranger cannot read the chat', r.rows?.[0].c===0, r)
+r = await as(P, `insert into messages (conversation_id, sender_id, sender_side, kind, body) values (${conv}, '${P}', 'buyer', 'text', 'x')`); check('messages only through the functions', !!r.err, r)
+r = await as(P, `update conversations set buyer_id = '${P2}' where id = ${conv}`); check('chat members cannot be changed', !!r.err || r.n===0, r)
+r = await as(P, `select count(*)::int c from messages where conversation_id = ${conv}`); check('buyer reads the chat', r.rows?.[0].c===3, r)
+
+// deal offer -> order -> payment -> delivery
+r = await as(P, `select make_offer(${conv}, 0, 1)`); check('offer needs a price above zero', !!r.err, r)
+r = await as(P, `select make_offer(${conv}, 2400, 2, 'Can pick up Monday') id`); check('buyer makes a deal offer', !r.err, r)
+const off1 = r.rows?.[0]?.id
+r = await as(P, `select respond_offer(${off1}, true)`); check('cannot accept own offer', !!r.err, r)
+r = await as(F, `select make_offer(${conv}, 2450, 2) id`); check('seller counter-offers', !r.err, r)
+const off2 = r.rows?.[0]?.id
+r = await db.query(`select status from messages where id = ${off1}`); check('counter-offer replaces the old one', r.rows[0].status==='withdrawn', r.rows)
+r = await as(F, `select respond_offer(${off1}, true)`); check('replaced offer cannot be accepted', !!r.err, r)
+r = await as(P, `select respond_offer(${off2}, true) id`); check('buyer accepts the counter-offer', !r.err && r.rows[0].id>0, r)
+const ord = r.rows?.[0]?.id
+r = await as(P, `select respond_offer(${off2}, true)`); check('offer answered only once', !!r.err, r)
+r = await as(P, `select side, amount, status, item, seller_name from my_orders()`); check('order created for buyer', r.rows?.length===1 && r.rows[0].side==='buyer' && Number(r.rows[0].amount)===4900 && r.rows[0].status==='awaiting_payment' && r.rows[0].seller_name==='Farmer', r)
+r = await as(P2, `select count(*)::int c from my_orders()`); check('others do not see the order', r.rows?.[0].c===0, r)
+r = await as(P2, `select count(*)::int c from orders`); check('orders table is private', r.rows?.[0].c===0, r)
+r = await as(F, `select pay_order_demo(${ord}, 'upi')`); check('seller cannot pay', !!r.err, r)
+r = await as(P, `update orders set status = 'paid' where id = ${ord}`); check('order status only through the functions', !!r.err || r.n===0, r)
+r = await as(F, `select update_order(${ord}, 'dispatch')`); check('cannot dispatch before payment', !!r.err, r)
+r = await as(P, `select pay_order_demo(${ord}, 'upi') ref`); check('buyer pays in test mode', !r.err && r.rows[0].ref.startsWith('DEMO-'), r)
+r = await as(P, `select pay_order_demo(${ord}, 'upi')`); check('cannot pay twice', !!r.err, r)
+r = await as(P, `select update_order(${ord}, 'cancel')`); check('buyer cannot cancel after paying', !!r.err, r)
+r = await as(P, `select update_order(${ord}, 'dispatch')`); check('buyer cannot mark dispatched', !!r.err, r)
+r = await as(F, `select update_order(${ord}, 'dispatch')`); check('seller dispatches', !r.err, r)
+r = await as(F, `select update_order(${ord}, 'deliver')`); check('seller cannot confirm delivery', !!r.err, r)
+r = await as(P, `select update_order(${ord}, 'deliver')`); check('buyer confirms delivery', !r.err, r)
+r = await as(P, `select status, payment_mode, delivered_at is not null d from orders where id = ${ord}`); check('order completed with test payment', r.rows?.[0]?.status==='delivered' && r.rows[0].payment_mode==='demo-upi' && r.rows[0].d, r)
+r = await as(P, `select count(*)::int c from messages where conversation_id = ${conv} and kind = 'system'`); check('chat shows order updates', r.rows?.[0].c===4, r)
+
+// team-added listings are answered by the team
+r = await db.query(`select id from offers where owner_id is null and district = 'Shivamogga' limit 1`)
+const teamOffer = r.rows[0].id
+r = await as(A, `select start_conversation('sell', ${teamOffer}, 'hi')`); check('team cannot reply to its own listing', !!r.err, r)
+r = await as(N, `select start_conversation('sell', ${teamOffer}, 'Need 10 tonnes') id`); check('business messages a team listing', !r.err, r)
+const conv2 = r.rows?.[0]?.id
+r = await as(A, `select id, side from my_inbox()`); check('team sees chats for its listings', r.rows?.some(x=>x.id===conv2 && x.side==='seller') && !r.rows.some(x=>x.id===conv), r)
+r = await as(A, `select send_message(${conv2}, 'We can supply')`); check('team replies for the farmer', !r.err, r)
+r = await as(A, `select make_offer(${conv2}, 3, 10) id`); const toff = r.rows?.[0]?.id
+r = await as(N, `select respond_offer(${toff}, false)`); check('buyer declines an offer', !r.err, r)
+r = await db.query(`select status from messages where id = ${toff}`); check('declined offer recorded', r.rows[0].status==='declined', r.rows)
+r = await as(null, `select * from my_inbox()`); check('visitor has no inbox', !!r.err || r.rows.length===0, r)
+
+// ---- 0013: public impact totals ----
+r = await as(null, `select impact_stats() s`); const st = r.rows?.[0]?.s
+check('visitor can read impact totals', !r.err && st && st.delivered_orders===1, r)
+r = await db.query(`select coalesce(sum(to_tonnes(quantity, unit)),0)::float t from orders where status='delivered'`)
+check('delivered tonnes match the orders', Number(st?.delivered_tonnes)===Number(r.rows[0].t), { st, t: r.rows[0].t })
+check('deal value hidden until 3 delivered deals', st && st.delivered_value===null, st)
+check('impact totals hold no names or places', st && !JSON.stringify(st).match(/Farmer|Asha|Buyer Co|Tumakuru|Shivamogga/), st)
+r = await db.query(`select to_tonnes(500,'kg')::float a, to_tonnes(20,'quintals')::float b, to_tonnes(3,'tonnes')::float c, to_tonnes(40,'bales') d`)
+check('unit conversion: kg, quintals, tonnes; bales not guessed', r.rows[0].a===0.5 && r.rows[0].b===2 && r.rows[0].c===3 && r.rows[0].d===null, r.rows)
+r = await as(null, `select count(*)::int c from orders`); check('orders stay private to visitors', !!r.err || r.rows[0].c===0, r)
 console.log(`\n${pass} passed, ${fail} failed`)

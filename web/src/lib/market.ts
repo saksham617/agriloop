@@ -33,6 +33,9 @@ export type Offer = {
   item_name: string | null
   lat: number | null
   lng: number | null
+  description?: string | null
+  photo_path?: string | null
+  price_public?: boolean
   status: ListingStatus
   notes: string | null
   created_at: string
@@ -57,6 +60,9 @@ export type BuyRequest = {
   item_name: string | null
   lat: number | null
   lng: number | null
+  description?: string | null
+  photo_path?: string | null
+  price_public?: boolean
   status: ListingStatus
   notes: string | null
   created_at: string
@@ -85,9 +91,9 @@ export type MyMatch = {
 }
 
 export type NewOffer = Pick<Offer, 'kind' | 'quantity' | 'unit' | 'district'> &
-  Partial<Pick<Offer, 'waste_code' | 'product' | 'grade' | 'ready_from' | 'ready_until' | 'taluk' | 'village' | 'price_hint' | 'notes' | 'item_name' | 'lat' | 'lng'>>
+  Partial<Pick<Offer, 'waste_code' | 'product' | 'grade' | 'ready_from' | 'ready_until' | 'taluk' | 'village' | 'price_hint' | 'notes' | 'item_name' | 'lat' | 'lng' | 'description' | 'photo_path' | 'price_public'>>
 export type NewRequest = Pick<BuyRequest, 'kind' | 'quantity' | 'unit' | 'district'> &
-  Partial<Pick<BuyRequest, 'waste_code' | 'product' | 'grade' | 'frequency' | 'needed_by' | 'taluk' | 'price_max' | 'notes' | 'item_name' | 'lat' | 'lng'>>
+  Partial<Pick<BuyRequest, 'waste_code' | 'product' | 'grade' | 'frequency' | 'needed_by' | 'taluk' | 'price_max' | 'notes' | 'item_name' | 'lat' | 'lng' | 'description' | 'photo_path' | 'price_public'>>
 
 export const myOffers = () =>
   supabase.from('offers').select('*').order('created_at', { ascending: false }).returns<Offer[]>()
