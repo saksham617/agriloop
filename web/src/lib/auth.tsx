@@ -98,5 +98,6 @@ export function authErrorKey(err: { code?: string; message?: string } | null): s
   if (code === 'user_already_exists' || msg.includes('already registered')) return 'exists'
   if (code === 'weak_password') return 'weak'
   if (code.includes('rate_limit') || msg.includes('rate limit')) return 'rate'
+  if (code === 'email_address_invalid' || code === 'email_address_not_authorized' || msg.includes('is invalid')) return 'badEmail'
   return 'generic'
 }
