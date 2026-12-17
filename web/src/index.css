@@ -13,3 +13,6 @@
 
 html { font-family: "Noto Sans", "Noto Sans Kannada", "Noto Sans Devanagari", system-ui, sans-serif; }
 body { background: var(--color-soil-50); color: #1f2a1a; }
+
+html { -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
+::selection { background: var(--color-leaf-100); color: var(--color-leaf-900); }

@@ -12,6 +12,7 @@
     "test:db": "node scripts/db-security.test.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0",
     "@supabase/supabase-js": "^2.119.0",
     "i18next": "^26.7.2",
     "react": "^19.3.1",
