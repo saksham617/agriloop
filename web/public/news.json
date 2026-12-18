@@ -1,6 +1,26 @@
 {
- "updatedAt": "2026-12-17T06:54:17.909Z",
+ "updatedAt": "2026-12-18T06:17:19.456Z",
  "articles": [
+  {
+   "title": "Half of paddy cultivated area in Punjab burnt for stubble clearing: report",
+   "link": "https://www.thehindu.com/sci-tech/energy-and-environment/half-of-paddy-cultivated-area-in-punjab-burnt-for-stubble-clearing-report/article71827673.ece",
+   "source": "The Hindu – Energy & Environment",
+   "date": "2026-12-17T15:32:20.000Z",
+   "topics": [
+    "Crop residue"
+   ],
+   "local": false
+  },
+  {
+   "title": "Pigeon-protection nets planned at six Yellow Line metro stations in Bengaluru",
+   "link": "https://www.thehindu.com/news/national/karnataka/pigeon-protection-nets-planned-at-six-yellow-line-metro-stations-in-bengaluru/article71826787.ece",
+   "source": "The Hindu – Karnataka",
+   "date": "2026-12-17T13:38:04.000Z",
+   "topics": [
+    "Crop residue"
+   ],
+   "local": true
+  },
   {
    "title": "Centre taking measures to curb illegal import of areca, says Shivamogga MP B.Y. Raghavendra",
    "link": "https://www.thehindu.com/news/national/karnataka/centre-take-measures-to-curb-illegal-import-of-areca-says-shivamogga-mp-by-raghavendra/article71823118.ece",
@@ -391,16 +411,6 @@
    "date": "2026-11-05T03:40:18.000Z",
    "topics": [
     "Crop residue"
-   ],
-   "local": false
-  },
-  {
-   "title": "India’s coir exports surge 52% to ₹6,614 crore in FY26",
-   "link": "https://www.thehindubusinessline.com/economy/agri-business/indias-coir-exports-surge-52-to-6614-crore-in-fy26/article71655440.ece",
-   "source": "BusinessLine – Agri-business",
-   "date": "2026-11-02T08:17:08.000Z",
-   "topics": [
-    "Coconut"
    ],
    "local": false
   }
