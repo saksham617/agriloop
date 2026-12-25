@@ -1,6 +1,37 @@
 {
- "updatedAt": "2026-12-24T07:04:55.211Z",
+ "updatedAt": "2026-12-25T07:26:46.535Z",
  "articles": [
+  {
+   "title": "CBI books Maharashtra sugar cooperative in alleged ₹17.15-crore loan diversion",
+   "link": "https://www.thehindubusinessline.com/economy/agri-business/cbi-books-maharashtra-sugar-cooperative-in-alleged-1715-crore-loan-diversion/article71855429.ece",
+   "source": "BusinessLine – Agri-business",
+   "date": "2026-12-25T02:20:28.000Z",
+   "topics": [
+    "Crop residue"
+   ],
+   "local": false
+  },
+  {
+   "title": "Bharatiya Krishika Samaj demands fodder banks, cattle shelters",
+   "link": "https://www.thehindu.com/news/national/karnataka/bharatiya-krishika-samaj-demands-fodder-banks-cattle-shelters/article71852889.ece",
+   "source": "The Hindu – Karnataka",
+   "date": "2026-12-24T15:11:01.000Z",
+   "topics": [
+    "Fodder"
+   ],
+   "local": true
+  },
+  {
+   "title": "Once burnt, now sold: Paddy stubble acquires market value in Haryana",
+   "link": "https://www.thehindu.com/news/national/haryana/once-burnt-now-sold-paddy-stubble-acquires-market-value-in-haryana/article71849058.ece",
+   "source": "The Hindu – Agriculture",
+   "date": "2026-12-24T01:00:08.000Z",
+   "topics": [
+    "Crop residue",
+    "Fodder"
+   ],
+   "local": false
+  },
   {
    "title": "Once burnt, now sold: Paddy stubble acquires market value in Haryana",
    "link": "https://www.thehindu.com/news/national/once-burnt-now-sold-paddy-stubble-acquires-market-value-in-haryana/article71849058.ece",
@@ -392,36 +423,6 @@
    "date": "2026-11-10T10:48:49.000Z",
    "topics": [
     "Circular economy"
-   ],
-   "local": false
-  },
-  {
-   "title": "Delhi AQI row: AAP alleges data fraud, BJP fires back over Punjab stubble ‘conspiracy’",
-   "link": "https://www.thehindu.com/news/cities/Delhi/delhi-air-pollution-aap-slams-delhi-govt-for-alleged-air-quality-data-manipulation/article71681459.ece",
-   "source": "The Hindu – Energy & Environment",
-   "date": "2026-11-09T12:15:35.000Z",
-   "topics": [
-    "Crop residue"
-   ],
-   "local": false
-  },
-  {
-   "title": "How governmentality exacerbates the problem of farmers’ stubble burning",
-   "link": "https://www.thehindu.com/sci-tech/energy-and-environment/how-governmentality-exacerbates-the-problem-of-farmers-stubble-burning/article69449013.ece",
-   "source": "The Hindu – Energy & Environment",
-   "date": "2026-11-09T08:39:17.000Z",
-   "topics": [
-    "Crop residue"
-   ],
-   "local": false
-  },
-  {
-   "title": "At 1,152, Punjab records season’s biggest single-day jump in farm fires on Deepavali",
-   "link": "https://www.thehindu.com/news/national/punjab/punjab-records-seasons-biggest-single-day-jump-in-farm-fires-on-deepavali/article71681771.ece",
-   "source": "The Hindu – Energy & Environment",
-   "date": "2026-11-09T08:36:38.000Z",
-   "topics": [
-    "Crop residue"
    ],
    "local": false
   }
