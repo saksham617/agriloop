@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-25T07:26:46.535Z",
+ "updatedAt": "2026-12-26T06:59:38.596Z",
  "articles": [
   {
    "title": "CBI books Maharashtra sugar cooperative in alleged ₹17.15-crore loan diversion",
@@ -20,6 +20,16 @@
     "Fodder"
    ],
    "local": true
+  },
+  {
+   "title": "Which are India’s earthworms? Lack of DNA data leaves them unmapped",
+   "link": "https://www.thehindu.com/sci-tech/science/which-are-indias-earthworms-lack-of-dna-data-leaves-them-unmapped/article71851517.ece",
+   "source": "The Hindu – Energy & Environment",
+   "date": "2026-12-24T09:31:09.000Z",
+   "topics": [
+    "Crop residue"
+   ],
+   "local": false
   },
   {
    "title": "Once burnt, now sold: Paddy stubble acquires market value in Haryana",
@@ -403,26 +413,6 @@
    "date": "2026-11-11T08:19:17.000Z",
    "topics": [
     "Crop residue"
-   ],
-   "local": false
-  },
-  {
-   "title": "Communities experiment with new ways to protect old caves",
-   "link": "https://india.mongabay.com/2026/11/communities-experiment-with-new-ways-to-protect-old-caves/",
-   "source": "Mongabay India",
-   "date": "2026-11-10T14:53:07.000Z",
-   "topics": [
-    "Crop residue"
-   ],
-   "local": false
-  },
-  {
-   "title": "Organic waste can be converted into protein-rich fish feed: ICAR official",
-   "link": "https://www.thehindubusinessline.com/economy/agri-business/organic-waste-can-be-converted-into-protein-rich-fish-feed-icar-official/article71685732.ece",
-   "source": "BusinessLine – Agri-business",
-   "date": "2026-11-10T10:48:49.000Z",
-   "topics": [
-    "Circular economy"
    ],
    "local": false
   }
