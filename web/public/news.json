@@ -1,6 +1,26 @@
 {
- "updatedAt": "2026-12-31T07:43:27.841Z",
+ "updatedAt": "2027-01-01T07:53:24.766Z",
  "articles": [
+  {
+   "title": "Dairy sector crisis: Milma seek urgent govt intervention",
+   "link": "https://www.thehindubusinessline.com/economy/agri-business/dairy-sector-crisis-milma-seek-urgent-govt-intervention/article71876565.ece",
+   "source": "BusinessLine – Commodities",
+   "date": "2026-12-31T12:53:37.000Z",
+   "topics": [
+    "Fodder"
+   ],
+   "local": false
+  },
+  {
+   "title": "Akshayakalpa gets into backyard poultry to speed up manure composting",
+   "link": "https://www.thehindubusinessline.com/economy/agri-business/akshayakalpa-gets-into-backyard-poultry-to-speed-up-manure-composting/article71876481.ece",
+   "source": "BusinessLine – Agri-business",
+   "date": "2026-12-31T12:05:35.000Z",
+   "topics": [
+    "Compost & soil"
+   ],
+   "local": true
+  },
   {
    "title": "IDH to launch ‘Waste to wealth’ project to produce yarn from old clothes in 3 clusters",
    "link": "https://www.thehindubusinessline.com/economy/agri-business/textiles-ministry-to-launch-waste-to-wealth-project-to-produce-yarn-from-old-clothes-in-league-with-idh/article71819251.ece",
@@ -342,16 +362,6 @@
    "date": "2026-11-17T09:09:14.000Z",
    "topics": [
     "Coconut"
-   ],
-   "local": false
-  },
-  {
-   "title": "India’s CBG potential could meet 80% of projected natural gas demand by 2030",
-   "link": "https://www.thehindubusinessline.com/markets/commodities/indias-cbg-potential-could-meet-80-of-projected-natural-gas-demand-by-2030/article71710493.ece",
-   "source": "BusinessLine – Commodities",
-   "date": "2026-11-17T05:57:04.000Z",
-   "topics": [
-    "Bioenergy"
    ],
    "local": false
   }
